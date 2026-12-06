@@ -48,3 +48,14 @@ Create a **Static Site** on Render from this repository:
 - Publish directory: `dist`
 
 The request form posts to FormSubmit, which emails `acre123rvpark@outlook.com` and then sends visitors to `/thanks/`.
+
+## Site availability (Google Sheet)
+
+The park map reads the **Availability** tab of the park's Google Sheet each time someone opens the page.
+That tab has two columns, `Site` (1–10) and `Status`. In Status, type `Vacant` or `Occupied`.
+`Open`, `Available`, `Taken`, `Full`, `Reserved` and `Booked` also work, and capital letters don't matter.
+
+- Changes show on the website within about 5 minutes. Google refreshes the published copy on its own schedule, so there's no rebuild.
+- A blank cell or any other word shows that site with no open or taken status.
+- Keep guest names and notes on a different tab. Only the Availability tab is published.
+- The published link is stored as `availabilityCsv` in `src/data/site.ts`. If you ever re-publish, paste the new link there.

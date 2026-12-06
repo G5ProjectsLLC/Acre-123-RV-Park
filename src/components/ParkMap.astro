@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { sites, rates } from '../data/site';
+import { sites, rates, site } from '../data/site';
 
 // Geometry traced from the park's original site plan (docs/reference/park-map-original.png),
 // in its own pixel space. Site 8 backs onto Hwy 123; sites 9 and 10 back onto Helena Rd.
@@ -64,10 +64,10 @@ const trees: Pt[] = [
   <div class="wrap">
     <div class="section-head">
       <h2 id="map-title">Park map</h2>
-      <p>Ten sites off one gravel drive. Tap a site to see its electric service and rate, then request it.</p>
+      <p>Ten sites off one gravel drive. Tap a site to see its electric service, rate and whether it's open, then request it.</p>
     </div>
 
-    <div class="parkmap__layout" data-map>
+    <div class="parkmap__layout" data-map data-csv={site.availabilityCsv}>
       <div class="parkmap__frame">
         <svg class="parkmap__svg" viewBox="-40 -40 940 860" role="group" aria-label="Map of Acre 123 RV Park and its ten RV sites">
           <defs>
@@ -76,6 +76,10 @@ const trees: Pt[] = [
               <circle cx="2" cy="3" r="0.9" fill="#cdb183" />
               <circle cx="7" cy="7" r="0.8" fill="#d4bb8f" />
               <circle cx="8" cy="2" r="0.6" fill="#c6a97a" />
+            </pattern>
+            <pattern id="taken" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="12" height="12" fill="#ddd6c8" />
+              <rect width="5" height="12" fill="#cfc6b5" />
             </pattern>
           </defs>
 
@@ -140,6 +144,12 @@ const trees: Pt[] = [
                     </g>
                   </g>
                 </g>
+                <g class="site__open" transform={`translate(${p.w / 2 - 4} ${-p.h / 2 + 4})`} aria-hidden="true">
+                  <g transform={`rotate(${-p.a})`}>
+                    <circle r="15" />
+                    <path d="M-6.5 0.5 L-2 5 L7 -4.5" />
+                  </g>
+                </g>
               </g>
             ))}
           </g>
@@ -163,7 +173,10 @@ const trees: Pt[] = [
         <div class="parkmap__legend" aria-hidden="true">
           <span><i class="dot dot--30"></i>30 amp</span>
           <span><i class="dot dot--50"></i>50 amp</span>
+          <span data-status-legend hidden><i class="swatch swatch--open"></i>Open now</span>
+          <span data-status-legend hidden><i class="swatch swatch--taken"></i>Taken</span>
         </div>
+        <p class="parkmap__open" data-open-summary hidden></p>
 
         <div class="parkmap__chips" role="group" aria-label="Choose a site">
           {sites.map((s) => (
@@ -177,11 +190,13 @@ const trees: Pt[] = [
           <p class="parkmap__hint" data-detail-empty>Pick a site on the map or from the numbers above.</p>
           <div class="parkmap__info" data-detail-info hidden>
             <h3 data-detail-title>Site</h3>
+            <p class="parkmap__status" data-detail-status hidden></p>
             <p class="parkmap__amp" data-detail-amp></p>
             <dl class="parkmap__prices tnum">
               <div><dt>Weekly</dt><dd>${rates.weekly}</dd></div>
               <div><dt>Monthly</dt><dd data-detail-monthly></dd></div>
             </dl>
+            <p class="parkmap__note" data-detail-note hidden>This site is taken right now. You can still ask about it, or pick an open site.</p>
             <a class="btn btn--primary" href="#request" data-detail-request data-hide-actionbar>Request this site<Icon name="arrow-right" size={20} /></a>
           </div>
         </div>
@@ -191,7 +206,7 @@ const trees: Pt[] = [
 </section>
 
 <style>
-  .parkmap__layout { display: grid; gap: 24px; }
+  .parkmap__layout { display: grid; gap: 24px; --open: #2f7d32; --open-ink: #24622a; }
   .parkmap__frame {
     background: #e6dcc7;
     border-radius: var(--r-lg);
@@ -226,6 +241,17 @@ const trees: Pt[] = [
   .site:focus-visible .site__pad { stroke: var(--focus); stroke-width: 5; }
   .site[aria-pressed='true'] .site__pad { fill: #f6e7c4; stroke: var(--saddle); stroke-width: 6; }
 
+  /* Availability from the Google Sheet. Open: green check badge. Taken: hatched and faded. */
+  .site__open { display: none; }
+  .site__open circle { fill: var(--open); stroke: #fbf8f2; stroke-width: 3; }
+  .site__open path { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .site[data-status='vacant'] .site__open { display: inline; }
+  .site[data-status='vacant'] .site__pad { stroke: var(--open); stroke-width: 3.5; }
+  .site[data-status='occupied'] .site__pad { fill: url(#taken); stroke: #a99d89; }
+  .site[data-status='occupied'] .site__num { fill: #6f6253; }
+  .site[data-status='occupied'] .site__amp-bg { opacity: 0.6; }
+  .site[data-status='occupied'][aria-pressed='true'] .site__pad { stroke: var(--saddle); stroke-width: 6; }
+
   .parkmap__panel {
     display: grid; gap: 20px; align-content: start;
     background: var(--paper);
@@ -257,6 +283,30 @@ const trees: Pt[] = [
   .chip[data-amp='30']::after { background: var(--sage); }
   .chip:hover { transform: translateY(-2px); border-color: var(--ink); }
   .chip[aria-pressed='true'] { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .chip[data-status='vacant'] { border-color: var(--open); border-width: 2.5px; }
+  .chip[data-status='occupied'] {
+    color: #6f6253;
+    background: repeating-linear-gradient(45deg, #e4ddd0 0 4px, #d8d0c0 4px 8px);
+  }
+  .chip[data-status][aria-pressed='true'] { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  .parkmap__legend { flex-wrap: wrap; row-gap: 10px; }
+  .parkmap__legend [hidden] { display: none; }
+  .swatch { width: 16px; height: 16px; border-radius: 5px; display: inline-block; }
+  .swatch--open { background: #fbf8f2; border: 2.5px solid var(--open); }
+  .swatch--taken { background: repeating-linear-gradient(45deg, #e4ddd0 0 3px, #cfc6b5 3px 6px); border: 1.5px solid #a99d89; }
+  .parkmap__open { font-weight: 600; color: var(--open-ink); }
+  .parkmap__open[hidden], .parkmap__status[hidden], .parkmap__note[hidden] { display: none; }
+  .parkmap__status {
+    justify-self: start;
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 600; font-size: var(--t-small);
+    padding: 4px 12px; border-radius: 99px;
+  }
+  .parkmap__status::before { content: ''; width: 8px; height: 8px; border-radius: 99px; background: currentColor; }
+  .parkmap__status[data-state='vacant'] { color: var(--open-ink); background: #e2efd9; }
+  .parkmap__status[data-state='occupied'] { color: #5c4b3b; background: #e7e0d3; }
+  .parkmap__note { color: var(--ink-soft); font-size: var(--t-small); }
 
   .parkmap__detail { border-top: 1px solid var(--line); padding-top: 20px; min-height: 180px; }
   .parkmap__hint { color: var(--ink-soft); }
@@ -308,6 +358,12 @@ const trees: Pt[] = [
     const amp = root.querySelector<HTMLElement>('[data-detail-amp]')!;
     const monthly = root.querySelector<HTMLElement>('[data-detail-monthly]')!;
     const request = root.querySelector<HTMLAnchorElement>('[data-detail-request]')!;
+    const statusEl = root.querySelector<HTMLElement>('[data-detail-status]')!;
+    const note = root.querySelector<HTMLElement>('[data-detail-note]')!;
+    const summary = root.querySelector<HTMLElement>('[data-open-summary]')!;
+    type Status = 'vacant' | 'occupied';
+    const status = new Map<number, Status>();
+    let current = 0;
 
     const select = (id: number) => {
       const pad = pads.find((p) => Number(p.dataset.site) === id);
@@ -318,7 +374,15 @@ const trees: Pt[] = [
       title.textContent = `Site ${id}`;
       amp.textContent = `${a} amp electric service`;
       monthly.textContent = `$${a === 50 ? rates.monthly50 : rates.monthly30}`;
-      request.textContent = `Request site ${id}`;
+      const st = status.get(id);
+      statusEl.hidden = !st;
+      if (st) {
+        statusEl.dataset.state = st;
+        statusEl.textContent = st === 'vacant' ? 'Open now' : 'Taken right now';
+      }
+      note.hidden = st !== 'occupied';
+      request.textContent = st === 'occupied' ? `Ask about site ${id}` : `Request site ${id}`;
+      current = id;
       request.dataset.site = String(id);
       empty.hidden = true;
       info.hidden = false;
@@ -340,6 +404,52 @@ const trees: Pt[] = [
         field.dispatchEvent(new Event('change', { bubbles: true }));
       }
     });
+
+    // Live availability from the published Google Sheet (Site, Status). If it can't be read,
+    // the map still works and simply shows no open/taken state.
+    const parseStatus = (v: string): Status | undefined => {
+      const t = v.trim().toLowerCase();
+      if (/^(vacant|open|available)$/.test(t)) return 'vacant';
+      if (/^(occupied|taken|full|reserved|booked)$/.test(t)) return 'occupied';
+    };
+    const applyStatus = () => {
+      pads.forEach((p) => {
+        const st = status.get(Number(p.dataset.site));
+        if (st) p.dataset.status = st; else delete p.dataset.status;
+        p.setAttribute('aria-label', `Site ${p.dataset.site}, ${p.dataset.amp} amp${st ? (st === 'vacant' ? ', open now' : ', taken') : ''}`);
+      });
+      chips.forEach((c) => {
+        const st = status.get(Number(c.dataset.siteChip));
+        if (st) c.dataset.status = st; else delete c.dataset.status;
+        c.setAttribute('aria-label', `Site ${c.dataset.siteChip}${st ? (st === 'vacant' ? ', open now' : ', taken') : ''}`);
+      });
+      if (!status.size) return;
+      root.querySelectorAll<HTMLElement>('[data-status-legend]').forEach((el) => (el.hidden = false));
+      const open = [...status].filter(([, st]) => st === 'vacant').map(([id]) => id).sort((a, b) => a - b);
+      summary.textContent =
+        open.length === 0 ? 'All ten sites are taken right now. Call us to ask about the next opening.'
+        : open.length === 1 ? `Site ${open[0]} is open right now.`
+        : `Sites ${open.slice(0, -1).join(', ')} and ${open.at(-1)} are open right now.`;
+      summary.hidden = false;
+      if (current) select(current);
+    };
+    const csv = root.dataset.csv;
+    if (csv && 'fetch' in window) {
+      const ctrl = new AbortController();
+      setTimeout(() => ctrl.abort(), 8000);
+      fetch(csv, { signal: ctrl.signal })
+        .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+        .then((text) => {
+          text.split(/\r?\n/).slice(1).forEach((line) => {
+            const [site, value = ''] = line.split(',').map((c) => c.replace(/^"|"$/g, ''));
+            const id = parseInt(site, 10);
+            const st = parseStatus(value);
+            if (id >= 1 && id <= pads.length && st) status.set(id, st);
+          });
+          applyStatus();
+        })
+        .catch(() => { /* leave the map without availability */ });
+    }
 
     // Entrance moment, once.
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {

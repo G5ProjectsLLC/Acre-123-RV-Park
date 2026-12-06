@@ -13,6 +13,9 @@ export const site = {
   landmark: 'At the stoplight where Helena Rd meets Hwy 123',
   established: 2026,
   // FormSubmit sends each request to the park's inbox.
+  // Published (read-only) CSV of the 'Availability' tab of the park's Google Sheet: columns Site, Status.
+  availabilityCsv:
+    'https://docs.google.com/spreadsheets/d/e/2PACX-1vTT1BaiOkhuvVpxB96g1aUNcrfHOQKEZWxmfrPmGo0lQ-EcaYSZVGFMfr2eEqxcicDBBW2kXsGdBMmh/pub?gid=0&single=true&output=csv',
   formAction: 'https://formsubmit.co/acre123rvpark@outlook.com',
   formNext: 'https://acre123rvpark.com/thanks/',
   formAutoresponse:
