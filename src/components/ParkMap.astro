@@ -31,7 +31,8 @@ const cross = (() => {
 })();
 
 const hwyPath = `M${f(add(cross, mul(u1, -900)))} L${f(add(cross, mul(u1, 700)))}`;
-const helenaPath = `M${f(cross)} L${f(add(cross, mul(u2, 1100)))}`;
+// Helena Rd crosses Hwy 123 at the light and carries on past the edge of the map.
+const helenaPath = `M${f(add(cross, mul(u2, -700)))} L${f(add(cross, mul(u2, 1100)))}`;
 
 // Driveway: where the diagonal drive meets Helena Rd.
 const e1: Pt = [523, 558], e2: Pt = [590, 496];
