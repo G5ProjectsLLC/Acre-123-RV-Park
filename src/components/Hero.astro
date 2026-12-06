@@ -1,0 +1,93 @@
+---
+import { Picture } from 'astro:assets';
+import heroPhoto from '../assets/photos/park-grounds-wide.jpg';
+import Icon from './Icon.astro';
+import { site, rates } from '../data/site';
+---
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <h1 id="hero-title" class="hero__title">Monthly RV sites in Karnes&nbsp;City, Texas</h1>
+      <p class="hero__lead">
+        Ten full-hookup sites with all utilities included, an on-site laundromat and room for your pets.
+        Monthly from <strong class="tnum">${rates.monthly30}</strong>.
+      </p>
+      <div class="btn-row hero__actions">
+        <a class="btn btn--primary" href="#request" data-hide-actionbar>Request a site<Icon name="arrow-right" size={20} /></a>
+        <a class="btn btn--secondary" href={site.phoneHref} data-hide-actionbar><Icon name="phone" size={20} />Call {site.phone}</a>
+      </div>
+      <ul class="hero__facts" role="list">
+        <li><Icon name="zap" size={20} />30 and 50 amp sites</li>
+        <li><Icon name="map-pin" size={20} />{site.street}</li>
+        <li><Icon name="trees" size={20} />Family-owned</li>
+      </ul>
+    </div>
+
+    <figure class="photo hero__photo">
+      <Picture
+        src={heroPhoto}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 960, 1125]}
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        alt="Acre 123 RV Park: gravel sites and grass under tall trees, with a travel trailer parked by the fence line"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: calc(var(--nav-h) + 32px);
+    padding-bottom: 56px;
+  }
+  .hero__grid { display: grid; gap: 40px; }
+  .hero__text { display: grid; gap: 24px; align-content: start; }
+  .hero__title { max-width: 13ch; }
+  .hero__lead { font-size: var(--t-lead); line-height: 1.55; color: var(--ink-soft); max-width: 34rem; }
+  .hero__lead strong { color: var(--ink); font-weight: 600; }
+  .hero__actions { margin-top: 4px; }
+  .hero__facts {
+    list-style: none; margin: 8px 0 0; padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 12px 28px;
+    font-weight: 500;
+  }
+  .hero__facts li { display: inline-flex; align-items: center; gap: 8px; }
+  .hero__facts :global(svg) { color: var(--saddle); }
+
+  .hero__photo { aspect-ratio: 4 / 3.4; }
+  .hero__photo :global(img) { object-position: 50% 58%; }
+
+  @media (min-width: 1024px) {
+    .hero {
+      min-height: 100svh;
+      display: grid;
+      align-items: center;
+      padding-top: calc(var(--nav-h) + 40px);
+      padding-bottom: 48px;
+    }
+    .hero__grid { grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .hero__text { gap: 28px; }
+    .hero__photo {
+      aspect-ratio: 4 / 5;
+      max-height: calc(100svh - var(--nav-h) - 88px);
+      width: 100%;
+      justify-self: end;
+    }
+  }
+
+  /* Entrance: the photograph opens upward from the ground line, the words rise in. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__photo { animation: hero-open 1.2s var(--ease-out) 0.1s both; }
+    .hero__photo :global(img) { animation: hero-settle 1.8s var(--ease-out) 0.1s both; }
+    .hero__text > * { animation: hero-rise 0.9s var(--ease-out) both; }
+    .hero__text > :nth-child(2) { animation-delay: 0.08s; }
+    .hero__text > :nth-child(3) { animation-delay: 0.16s; }
+    .hero__text > :nth-child(4) { animation-delay: 0.24s; }
+    @keyframes hero-open { from { clip-path: inset(100% 0 0 0 round var(--r-lg)); } to { clip-path: inset(0 0 0 0 round var(--r-lg)); } }
+    @keyframes hero-settle { from { transform: scale(1.14); } to { transform: scale(1); } }
+    @keyframes hero-rise { from { opacity: 0; transform: translateY(18px); } }
+  }
+</style>

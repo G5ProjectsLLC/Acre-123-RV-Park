@@ -1,0 +1,62 @@
+---
+import { Picture } from 'astro:assets';
+import signPhoto from '../assets/photos/entrance-sign-straightened.jpg';
+import treesPhoto from '../assets/photos/park-shade-trees.jpg';
+import { site } from '../data/site';
+---
+<section class="section stay" id="about" aria-labelledby="stay-title">
+  <div class="wrap stay__grid">
+    <figure class="photo photo--drift stay__tall">
+      <Picture
+        src={signPhoto}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 960, 1270]}
+        sizes="(min-width: 1024px) 46vw, 100vw"
+        alt="The Acre 123 RV Park welcome banner on the cedar fence, with RVs parked behind it"
+      />
+    </figure>
+
+    <div class="stay__text">
+      <h2 id="stay-title">A small park built for long stays</h2>
+      <p class="lead">
+        Acre 123 is a family-owned RV park with ten sites on Helena Rd, right at the stoplight where it meets
+        Hwy 123 in Karnes City.
+      </p>
+      <p>
+        Most guests stay by the month: working crews, families and travelers who want a quiet place to park for a
+        while. Whether you're here for a week or a few months, we're proud to host you.
+      </p>
+      <a class="link stay__link" href="#request">Ask about an open site</a>
+
+      <figure class="photo stay__small">
+        <Picture
+          src={treesPhoto}
+          formats={['avif', 'webp']}
+          widths={[400, 600, 900]}
+          sizes="(min-width: 1024px) 24vw, 100vw"
+          alt="Grass and gravel sites under large shade trees, with a travel trailer parked in the back"
+        />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stay__grid { display: grid; gap: 40px; }
+  .stay__text { display: grid; gap: 20px; align-content: start; }
+  .stay__text > p:not(.lead) { max-width: 36rem; }
+  .stay__link { justify-self: start; }
+  .stay__tall { aspect-ratio: 4 / 5; }
+  .stay__tall :global(img) { object-position: 50% 78%; }
+  .stay__small { aspect-ratio: 4 / 3; margin-top: 12px; }
+  .stay__small :global(img) { object-position: 50% 55%; }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .stay__tall { aspect-ratio: 4 / 3; }
+  }
+  @media (min-width: 1024px) {
+    .stay__grid { grid-template-columns: 7fr 5fr; gap: 72px; align-items: start; }
+    .stay__text { padding-top: 24px; gap: 24px; }
+    .stay__small { margin-top: 32px; width: 80%; }
+  }
+</style>

@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Rates from '../components/Rates.astro';
+import Stay from '../components/Stay.astro';
+import Amenities from '../components/Amenities.astro';
+import Laundromat from '../components/Laundromat.astro';
+import ParkMap from '../components/ParkMap.astro';
+import Reviews from '../components/Reviews.astro';
+import RequestForm from '../components/RequestForm.astro';
+import { rates } from '../data/site';
+---
+<Base
+  title="Acre 123 RV Park: monthly RV sites in Karnes City, Texas"
+  description={`Ten full-hookup RV sites on Helena Rd at Hwy 123 in Karnes City, TX. All utilities included, on-site laundromat, pet friendly. Weekly $${rates.weekly}, monthly from $${rates.monthly30}.`}
+  ogImage="/share.jpg"
+>
+  <Hero />
+  <Rates />
+  <Stay />
+  <Amenities />
+  <Laundromat />
+  <ParkMap />
+  <Reviews />
+  <RequestForm />
+</Base>

@@ -1,0 +1,90 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="footer" id="location">
+  <div class="wrap">
+    <div class="footer__visit">
+      <div class="footer__where">
+        <h2>Find the park</h2>
+        <a class="footer__address" href={site.directionsUrl} target="_blank" rel="noopener">
+          {site.street}<br />{site.cityLine}
+        </a>
+        <p class="footer__landmark">{site.landmark}.</p>
+        <a class="btn btn--on-dark btn--primary" href={site.directionsUrl} target="_blank" rel="noopener">
+          <Icon name="navigation" size={20} />Get directions
+        </a>
+      </div>
+
+      <dl class="footer__contact">
+        <div>
+          <dt>Phone</dt>
+          <dd><a class="footer__link tnum" href={site.phoneHref}>{site.phone}</a></dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd><a class="footer__link" href={`mailto:${site.email}`}>{site.email}</a></dd>
+        </div>
+        <div>
+          <dt>Stays</dt>
+          <dd>Weekly and monthly</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="footer__base">
+      <p>© {year} {site.name}. Family-owned.</p>
+      <nav aria-label="Footer">
+        <a href="/#rates">Rates</a>
+        <a href="/#sites">Park map</a>
+        <a href="/#request">Request a site</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--ink);
+    color: var(--cream);
+    padding-block: var(--sec-y) calc(32px + var(--bar-h));
+  }
+  .footer__visit {
+    display: grid;
+    gap: 56px;
+    padding-bottom: 64px;
+    border-bottom: 1px solid rgb(244 238 227 / 0.16);
+  }
+  .footer__where { display: grid; gap: 20px; justify-items: start; }
+  .footer h2 { color: var(--gold-light); font-size: var(--t-h3); font-weight: 500; }
+  .footer__address {
+    font: 500 clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem)/1.02 var(--font-display);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0% 2px no-repeat;
+    transition: background-size 0.4s var(--ease-out);
+  }
+  .footer__address:hover { background-size: 100% 2px; }
+  .footer__landmark { color: rgb(244 238 227 / 0.78); font-size: var(--t-lead); margin-bottom: 8px; }
+
+  .footer__contact { display: grid; gap: 24px; margin: 0; align-content: start; }
+  .footer__contact dt { color: var(--gold-light); font-size: var(--t-small); font-weight: 500; margin-bottom: 4px; }
+  .footer__contact dd { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+  .footer__link { text-decoration: none; display: inline-block; min-height: 44px; padding-block: 8px; margin-block: -8px; }
+  .footer__link:hover { color: var(--gold-light); text-decoration: underline; }
+
+  .footer__base {
+    display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center;
+    padding-top: 28px;
+    color: rgb(244 238 227 / 0.72);
+    font-size: var(--t-small);
+  }
+  .footer__base nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .footer__base nav a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+  .footer__base nav a:hover { color: var(--cream); text-decoration: underline; }
+
+  @media (min-width: 1024px) {
+    .footer__visit { grid-template-columns: 7fr 4fr; gap: 64px; }
+  }
+</style>

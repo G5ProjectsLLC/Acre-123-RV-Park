@@ -1,0 +1,356 @@
+---
+import Icon from './Icon.astro';
+import { sites, rates } from '../data/site';
+
+// Geometry traced from the park's original site plan (docs/reference/park-map-original.png),
+// in its own pixel space. Site 8 backs onto Hwy 123; sites 9 and 10 back onto Helena Rd.
+type Pt = [number, number];
+const A: Pt = [15, 10], B: Pt = [722, 40], C: Pt = [778, 322], D: Pt = [340, 728], E: Pt = [15, 705];
+
+const sub = (p: Pt, q: Pt): Pt => [p[0] - q[0], p[1] - q[1]];
+const add = (p: Pt, q: Pt): Pt => [p[0] + q[0], p[1] + q[1]];
+const mul = (p: Pt, k: number): Pt => [p[0] * k, p[1] * k];
+const unit = (p: Pt): Pt => { const l = Math.hypot(p[0], p[1]); return [p[0] / l, p[1] / l]; };
+const f = (p: Pt) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+const deg = (p: Pt) => (Math.atan2(p[1], p[0]) * 180) / Math.PI;
+
+const ROAD_W = 58, GAP = 18, OFF = GAP + ROAD_W / 2;
+const u1 = unit(sub(C, B)), n1: Pt = [u1[1], -u1[0]];   // Hwy 123, outward normal points east
+const u2 = unit(sub(D, C)), n2: Pt = [u2[1], -u2[0]];   // Helena Rd, outward normal points south-east
+
+// Centrelines, offset outward from the fence line.
+const h1 = add(B, mul(n1, OFF)), h2 = add(C, mul(n1, OFF));
+const r1 = add(C, mul(n2, OFF)), r2 = add(D, mul(n2, OFF));
+
+// Where the two centrelines cross: the stoplight.
+const cross = (() => {
+  const d1 = sub(h2, h1), d2 = sub(r2, r1);
+  const den = d1[0] * d2[1] - d1[1] * d2[0];
+  const t = ((r1[0] - h1[0]) * d2[1] - (r1[1] - h1[1]) * d2[0]) / den;
+  return add(h1, mul(d1, t));
+})();
+
+const hwyPath = `M${f(add(cross, mul(u1, -900)))} L${f(add(cross, mul(u1, 700)))}`;
+const helenaPath = `M${f(cross)} L${f(add(cross, mul(u2, 1100)))}`;
+
+// Driveway: where the diagonal drive meets Helena Rd.
+const e1: Pt = [523, 558], e2: Pt = [590, 496];
+const apron = `M${f(e1)} L${f(e2)} L${f(add(e2, mul(n2, GAP + 2)))} L${f(add(e1, mul(n2, GAP + 2)))} Z`;
+
+const hwyLabel = add(add(B, mul(n1, OFF)), mul(u1, 120));
+const helenaLabel = add(add(D, mul(n2, OFF)), mul(u2, -240));
+
+interface Pad { id: number; cx: number; cy: number; w: number; h: number; a: number }
+const pads: Pad[] = [
+  { id: 1, cx: 116, cy: 633, w: 128, h: 72, a: 0 },
+  { id: 2, cx: 116, cy: 516, w: 128, h: 72, a: 0 },
+  { id: 3, cx: 116, cy: 398, w: 128, h: 72, a: 0 },
+  { id: 4, cx: 166, cy: 120, w: 76, h: 128, a: 1.5 },
+  { id: 5, cx: 287, cy: 121, w: 76, h: 128, a: 1 },
+  { id: 6, cx: 406, cy: 125, w: 76, h: 128, a: 1.5 },
+  { id: 7, cx: 521, cy: 130, w: 76, h: 128, a: 1 },
+  { id: 8, cx: 639, cy: 137, w: 76, h: 128, a: 2 },
+  { id: 9, cx: 387, cy: 524, w: 128, h: 70, a: 46 },
+  { id: 10, cx: 565, cy: 355, w: 128, h: 70, a: 46 },
+];
+const ampOf = (id: number) => sites.find((s) => s.id === id)!.amp;
+
+const trees: Pt[] = [
+  [-6, 120], [-10, 220], [-4, 330], [-8, 470], [-6, 600], [60, -14], [180, -18], [320, -14], [470, -10], [610, -6],
+];
+---
+<section class="section parkmap" id="sites" aria-labelledby="map-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="map-title">Park map</h2>
+      <p>Ten sites off one gravel drive. Tap a site to see its electric service and rate, then request it.</p>
+    </div>
+
+    <div class="parkmap__layout" data-map>
+      <div class="parkmap__frame">
+        <svg class="parkmap__svg" viewBox="-40 -40 940 860" role="group" aria-label="Map of Acre 123 RV Park and its ten RV sites">
+          <defs>
+            <pattern id="gravel" width="10" height="10" patternUnits="userSpaceOnUse">
+              <rect width="10" height="10" fill="#e7d2a6" />
+              <circle cx="2" cy="3" r="0.9" fill="#cdb183" />
+              <circle cx="7" cy="7" r="0.8" fill="#d4bb8f" />
+              <circle cx="8" cy="2" r="0.6" fill="#c6a97a" />
+            </pattern>
+          </defs>
+
+          <!-- Neighbouring land and trees -->
+          <rect x="-40" y="-40" width="940" height="860" fill="#e6dcc7" />
+          <g class="parkmap__trees" aria-hidden="true">
+            {trees.map(([x, y], i) => (
+              <g transform={`translate(${x} ${y})`}>
+                <circle r={22 + (i % 3) * 4} fill="#a9b285" />
+                <circle cx="-6" cy="-6" r={12 + (i % 2) * 3} fill="#b9c194" />
+              </g>
+            ))}
+          </g>
+
+          <!-- Roads -->
+          <g class="parkmap__roads" aria-hidden="true">
+            <path d={hwyPath} class="road" />
+            <path d={helenaPath} class="road" />
+            <path d={hwyPath} class="road-line" />
+            <path d={helenaPath} class="road-line" />
+            <path d={apron} class="apron" />
+          </g>
+
+          <!-- Property and cedar fence -->
+          <path class="parkmap__lot" d={`M${f(A)} L${f(B)} L${f(C)} L${f(D)} L${f(E)} Z`} />
+
+          <!-- Gravel drive -->
+          <g class="parkmap__drive" aria-hidden="true">
+            <rect x="193" y="218" width="57" height="460" rx="6" />
+            <rect x="193" y="218" width="485" height="57" rx="6" />
+            <path d="M292 250 L440 250 L590 496 L523 558 L297 318 Z" />
+          </g>
+
+          <!-- Laundromat -->
+          <g class="parkmap__laundry" aria-hidden="true">
+            <rect x="80" y="258" width="68" height="62" rx="4" transform="rotate(4 114 289)" />
+            <path d="M80 289 L148 289" transform="rotate(4 114 289)" />
+          </g>
+          <text class="parkmap__label" x="114" y="242" text-anchor="middle">Laundromat</text>
+
+          <!-- Sites -->
+          <g class="parkmap__sites">
+            {pads.map((p, i) => (
+              <g
+                class="site"
+                data-site={p.id}
+                data-amp={ampOf(p.id)}
+                style={`--i:${i}`}
+                tabindex="0"
+                role="button"
+                aria-pressed="false"
+                aria-label={`Site ${p.id}, ${ampOf(p.id)} amp`}
+                transform={`translate(${p.cx} ${p.cy}) rotate(${p.a})`}
+              >
+                <g class="site__body">
+                  <rect class="site__pad" x={-p.w / 2} y={-p.h / 2} width={p.w} height={p.h} rx="8" />
+                  <g transform={`rotate(${-p.a})`}>
+                    <text class="site__num" y={p.h > p.w ? -4 : -9} text-anchor="middle" dominant-baseline="middle">{p.id}</text>
+                    <g transform={`translate(0 ${p.h > p.w ? 34 : 21})`}>
+                      <rect class="site__amp-bg" x="-20" y="-10" width="40" height="20" rx="10" />
+                      <text class="site__amp" y="1" text-anchor="middle" dominant-baseline="middle">{ampOf(p.id)}A</text>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            ))}
+          </g>
+
+          <!-- Road names, entrance and stoplight -->
+          <text class="parkmap__road-name" transform={`translate(${f(hwyLabel)}) rotate(${deg(u1).toFixed(1)})`} text-anchor="middle" dominant-baseline="middle">Hwy 123</text>
+          <text class="parkmap__road-name" transform={`translate(${f(helenaLabel)}) rotate(${(deg(u2) - 180).toFixed(1)})`} text-anchor="middle" dominant-baseline="middle">Helena Rd</text>
+          <text class="parkmap__label parkmap__label--entrance" transform="translate(470 452) rotate(47)" text-anchor="middle">Entrance</text>
+          <g class="parkmap__light" transform={`translate(${f(cross)})`} aria-hidden="true">
+            <circle r="24" class="light-ring" />
+            <rect x="-8" y="-16" width="16" height="32" rx="5" />
+            <circle cy="-8" r="3.4" fill="#e0574a" />
+            <circle cy="0" r="3.4" fill="#e7b94a" />
+            <circle cy="8" r="3.4" fill="#6fae63" />
+          </g>
+          <text class="parkmap__label" transform={`translate(${f(add(cross, [-34, -30]))})`} text-anchor="end">Stoplight</text>
+        </svg>
+      </div>
+
+      <aside class="parkmap__panel" aria-live="polite">
+        <div class="parkmap__legend" aria-hidden="true">
+          <span><i class="dot dot--30"></i>30 amp</span>
+          <span><i class="dot dot--50"></i>50 amp</span>
+        </div>
+
+        <div class="parkmap__chips" role="group" aria-label="Choose a site">
+          {sites.map((s) => (
+            <button type="button" class="chip" data-site-chip={s.id} data-amp={s.amp} aria-pressed="false">
+              <span class="visually-hidden">Site </span>{s.id}
+            </button>
+          ))}
+        </div>
+
+        <div class="parkmap__detail" data-detail>
+          <p class="parkmap__hint" data-detail-empty>Pick a site on the map or from the numbers above.</p>
+          <div class="parkmap__info" data-detail-info hidden>
+            <h3 data-detail-title>Site</h3>
+            <p class="parkmap__amp" data-detail-amp></p>
+            <dl class="parkmap__prices tnum">
+              <div><dt>Weekly</dt><dd>${rates.weekly}</dd></div>
+              <div><dt>Monthly</dt><dd data-detail-monthly></dd></div>
+            </dl>
+            <a class="btn btn--primary" href="#request" data-detail-request data-hide-actionbar>Request this site<Icon name="arrow-right" size={20} /></a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<style>
+  .parkmap__layout { display: grid; gap: 24px; }
+  .parkmap__frame {
+    background: #e6dcc7;
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .parkmap__svg { width: 100%; height: auto; }
+
+  .road { fill: none; stroke: #4b4540; stroke-width: 58; }
+  .road-line { fill: none; stroke: #e7b94a; stroke-width: 3; stroke-dasharray: 22 18; }
+  .apron { fill: #d4bd95; }
+  .parkmap__lot { fill: #c9d2a2; stroke: #9a6c44; stroke-width: 5; stroke-linejoin: round; }
+  .parkmap__drive { fill: #d9c49f; }
+  .parkmap__laundry rect { fill: #8f969b; stroke: #5c6266; stroke-width: 2.5; }
+  .parkmap__laundry path { stroke: #6f767a; stroke-width: 2; }
+
+  .parkmap__label { font: 500 20px var(--font-body); fill: #3d342b; }
+  .parkmap__label--entrance { font-size: 17px; fill: #5c4b3b; }
+  .parkmap__road-name { font: 600 22px var(--font-body); fill: #f4eee3; letter-spacing: 0.04em; paint-order: stroke; stroke: #4b4540; stroke-width: 10px; stroke-linejoin: round; }
+  .parkmap__light rect { fill: #2b2118; }
+  .light-ring { fill: #f4eee3; stroke: #2b2118; stroke-width: 2; }
+
+  .site { cursor: pointer; outline: none; }
+  .site__body { transition: transform 0.25s var(--ease-out); }
+  .site__pad { fill: url(#gravel); stroke: #a88552; stroke-width: 2.5; transition: stroke 0.2s, stroke-width 0.2s; }
+  .site__num { font: 600 34px var(--font-display); fill: var(--ink); }
+  .site__amp { font: 600 13px var(--font-body); fill: #fff; letter-spacing: 0.02em; }
+  .site__amp-bg { fill: var(--saddle); }
+  .site[data-amp='30'] .site__amp-bg { fill: var(--sage); }
+  .site:hover .site__body { transform: scale(1.06); }
+  .site:hover .site__pad, .site:focus-visible .site__pad { stroke: var(--ink); stroke-width: 4; }
+  .site:focus-visible .site__pad { stroke: var(--focus); stroke-width: 5; }
+  .site[aria-pressed='true'] .site__pad { fill: #f6e7c4; stroke: var(--saddle); stroke-width: 6; }
+
+  .parkmap__panel {
+    display: grid; gap: 20px; align-content: start;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    padding: 24px;
+  }
+  .parkmap__legend { display: flex; gap: 20px; font-weight: 500; font-size: var(--t-small); }
+  .parkmap__legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 12px; height: 12px; border-radius: 99px; display: inline-block; }
+  .dot--30 { background: var(--sage); }
+  .dot--50 { background: var(--saddle); }
+
+  .parkmap__chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .chip {
+    min-height: 48px;
+    border-radius: var(--r-md);
+    border: 1.5px solid var(--line-strong);
+    background: var(--cream);
+    font: 600 1.25rem/1 var(--font-display);
+    color: var(--ink);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s var(--ease-out), background-color 0.2s, border-color 0.2s;
+  }
+  .chip::after {
+    content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 9px; background: var(--saddle);
+  }
+  .chip[data-amp='30']::after { background: var(--sage); }
+  .chip:hover { transform: translateY(-2px); border-color: var(--ink); }
+  .chip[aria-pressed='true'] { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  .parkmap__detail { border-top: 1px solid var(--line); padding-top: 20px; min-height: 180px; }
+  .parkmap__hint { color: var(--ink-soft); }
+  .parkmap__info { display: grid; gap: 12px; }
+  .parkmap__info[hidden] { display: none; }
+  .parkmap__info h3 { font-size: 2rem; }
+  .parkmap__amp { font-weight: 500; color: var(--ink-soft); }
+  .parkmap__prices { margin: 0 0 8px; display: flex; gap: 32px; }
+  .parkmap__prices dt { font-size: var(--t-small); color: var(--ink-soft); }
+  .parkmap__prices dd { margin: 0; font: 600 1.5rem/1.2 var(--font-display); }
+
+  /* Small screens: bigger numbers and labels; amperage moves to the number buttons beside the map. */
+  @media (max-width: 639px) {
+    .site__num { font-size: 50px; }
+    .site__amp-bg, .site__amp { display: none; }
+    .site__num { transform: translateY(10px); }
+    .parkmap__label { font-size: 30px; }
+    .parkmap__label--entrance { font-size: 26px; }
+    .parkmap__road-name { font-size: 30px; }
+  }
+
+  @media (min-width: 1024px) {
+    .parkmap__layout { grid-template-columns: 8fr 4fr; gap: 24px; align-items: start; }
+    .parkmap__panel { padding: 32px; position: sticky; top: calc(var(--nav-h) + 24px); }
+  }
+
+  /* The map's one moment: the drive and the sites lay themselves out as it scrolls into view. */
+  @media (prefers-reduced-motion: no-preference) {
+    .parkmap__layout.is-armed .site { opacity: 0; transition: opacity 0.5s var(--ease-out); transition-delay: calc(var(--i) * 70ms + 200ms); }
+    .parkmap__layout.is-armed .site__body { transform: scale(0.6); transition: transform 0.6s var(--ease-out); transition-delay: calc(var(--i) * 70ms + 200ms); }
+    .parkmap__layout.is-armed .road-line { stroke-dashoffset: 400; transition: stroke-dashoffset 1.6s var(--ease-out); }
+    .parkmap__layout.is-in .site { opacity: 1; }
+    .parkmap__layout.is-in .site__body { transform: none; }
+    .parkmap__layout.is-in .road-line { stroke-dashoffset: 0; }
+    .parkmap__layout.is-done .site__body { transition-delay: 0s; transition-duration: 0.25s; }
+  }
+</style>
+
+<script>
+  import { rates } from '../data/site';
+
+  const root = document.querySelector<HTMLElement>('[data-map]');
+  if (root) {
+    const pads = [...root.querySelectorAll<SVGGElement>('.site')];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-site-chip]')];
+    const empty = root.querySelector<HTMLElement>('[data-detail-empty]')!;
+    const info = root.querySelector<HTMLElement>('[data-detail-info]')!;
+    const title = root.querySelector<HTMLElement>('[data-detail-title]')!;
+    const amp = root.querySelector<HTMLElement>('[data-detail-amp]')!;
+    const monthly = root.querySelector<HTMLElement>('[data-detail-monthly]')!;
+    const request = root.querySelector<HTMLAnchorElement>('[data-detail-request]')!;
+
+    const select = (id: number) => {
+      const pad = pads.find((p) => Number(p.dataset.site) === id);
+      if (!pad) return;
+      const a = Number(pad.dataset.amp);
+      pads.forEach((p) => p.setAttribute('aria-pressed', String(p === pad)));
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.siteChip) === id)));
+      title.textContent = `Site ${id}`;
+      amp.textContent = `${a} amp electric service`;
+      monthly.textContent = `$${a === 50 ? rates.monthly50 : rates.monthly30}`;
+      request.textContent = `Request site ${id}`;
+      request.dataset.site = String(id);
+      empty.hidden = true;
+      info.hidden = false;
+    };
+
+    pads.forEach((p) => {
+      p.addEventListener('click', () => select(Number(p.dataset.site)));
+      p.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(Number(p.dataset.site)); }
+      });
+    });
+    chips.forEach((c) => c.addEventListener('click', () => select(Number(c.dataset.siteChip))));
+
+    // "Request this site" fills in the form's site choice.
+    request.addEventListener('click', () => {
+      const field = document.querySelector<HTMLSelectElement>('#f-site');
+      if (field && request.dataset.site) {
+        field.value = request.dataset.site;
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+
+    // Entrance moment, once.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      root.classList.add('is-armed');
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          root.classList.add('is-in');
+          setTimeout(() => root.classList.add('is-done'), 1600);
+          io.disconnect();
+        }
+      }, { threshold: 0.25 });
+      io.observe(root);
+    }
+  }
+</script>

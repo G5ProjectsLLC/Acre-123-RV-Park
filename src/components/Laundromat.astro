@@ -1,0 +1,80 @@
+---
+import { Picture } from 'astro:assets';
+import frontPhoto from '../assets/photos/laundromat-front.jpg';
+import anglePhoto from '../assets/photos/laundromat-angle.jpg';
+---
+<section class="section laundromat" id="laundromat" aria-labelledby="laundromat-title">
+  <div class="wrap laundromat__grid">
+    <div class="laundromat__text">
+      <h2 id="laundromat-title">An on-site laundromat for guests</h2>
+      <p class="lead">
+        Laundry day stays at the park. The laundromat sits on the property, a short walk from every site, so there's
+        no drive into town with a full basket.
+      </p>
+      <a class="link" href="#sites">Find it on the park map</a>
+    </div>
+
+    <div class="laundromat__photos">
+      <figure class="photo laundromat__front">
+        <Picture
+          src={frontPhoto}
+          formats={['avif', 'webp']}
+          widths={[400, 700, 1000, 1500]}
+          sizes="(min-width: 1024px) 36vw, 60vw"
+          alt="The front of the park's laundromat: a gray building with a white door and a window"
+        />
+      </figure>
+      <figure class="photo laundromat__angle">
+        <Picture
+          src={anglePhoto}
+          formats={['avif', 'webp']}
+          widths={[300, 500, 800, 1321]}
+          sizes="(min-width: 1024px) 24vw, 45vw"
+          alt="The laundromat seen from the side, on a gravel pad surrounded by grass"
+        />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .laundromat { overflow: clip; }
+  .laundromat__grid { display: grid; gap: 40px; }
+  .laundromat__text { display: grid; gap: 20px; align-content: start; justify-items: start; max-width: 34rem; }
+
+  .laundromat__photos {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    align-items: start;
+  }
+  .laundromat__front { grid-column: 1 / 9; grid-row: 1; aspect-ratio: 4 / 5; }
+  .laundromat__angle {
+    grid-column: 7 / 13; grid-row: 1;
+    aspect-ratio: 3 / 4;
+    margin-top: 38%;
+    border: 6px solid var(--cream);
+    border-radius: calc(var(--r-lg) + 6px);
+    box-shadow: var(--shadow);
+  }
+  .laundromat__front :global(img) { object-position: 50% 60%; }
+
+  .laundromat__photos .photo :global(img) { transition: transform 0.8s var(--ease-out); }
+  .laundromat__photos .photo:hover :global(img) { transform: scale(1.03); }
+
+  @media (min-width: 1024px) {
+    .laundromat__grid { grid-template-columns: 5fr 7fr; gap: 72px; align-items: center; }
+    .laundromat__text { gap: 24px; }
+  }
+
+  /* As the section scrolls in, the side photo slides up into place over the front one. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .laundromat__angle {
+        animation: lm-slide linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 45%;
+      }
+      @keyframes lm-slide { from { translate: 0 22%; opacity: 0.4; } to { translate: 0 0; opacity: 1; } }
+    }
+  }
+</style>

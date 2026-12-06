@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+---
+<Base
+  title="Request sent | Acre 123 RV Park"
+  description="Your site request reached Acre 123 RV Park."
+  path="/thanks/"
+  noindex
+  actionBar={false}
+>
+  <section class="thanks">
+    <div class="wrap thanks__inner">
+      <h1>Your site request is in</h1>
+      <p class="lead">
+        Thanks for reaching out. We'll call or email you about open sites soon. If your move-in date is close, give us a
+        call and we can sort it out on the phone.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={site.phoneHref}><Icon name="phone" size={20} />Call {site.phone}</a>
+        <a class="btn btn--secondary" href="/">Back to the home page</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .thanks { padding-top: calc(var(--nav-h) + var(--sec-y)); padding-bottom: var(--sec-y); }
+  .thanks__inner { display: grid; gap: 24px; max-width: 44rem; margin-inline: auto; }
+</style>

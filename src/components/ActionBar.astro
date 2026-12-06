@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+---
+<!-- Phone-only bar: Call and Request a site stay one tap away once the hero's buttons scroll off. -->
+<nav class="actionbar" aria-label="Quick actions" data-actionbar>
+  <a class="btn btn--secondary" href={site.phoneHref}><Icon name="phone" size={20} />Call</a>
+  <a class="btn btn--primary" href="/#request">Request a site</a>
+</nav>
+
+<style>
+  .actionbar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--cream);
+    border-top: 1px solid var(--line);
+    transition: transform 0.35s var(--ease-out), visibility 0.35s;
+  }
+  .actionbar .btn { --btn-h: 50px; padding-inline: 12px; }
+  .actionbar.is-hidden { transform: translateY(110%); visibility: hidden; }
+  @media (min-width: 640px) {
+    .actionbar { display: none; }
+  }
+</style>
+
+<script>
+  // Show the bar only on phones, and only when no other Call / Request button is on screen.
+  const bar = document.querySelector<HTMLElement>('[data-actionbar]');
+  if (bar) {
+    const phone = matchMedia('(max-width: 639px)');
+    const watched = document.querySelectorAll('[data-hide-actionbar]');
+    const onScreen = new Set<Element>();
+    const update = () => {
+      const hide = !phone.matches || onScreen.size > 0;
+      bar.classList.toggle('is-hidden', hide);
+      document.documentElement.style.setProperty('--bar-h', phone.matches ? '72px' : '0px');
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
+      update();
+    });
+    watched.forEach((el) => io.observe(el));
+    phone.addEventListener('change', update);
+    update();
+  }
+</script>

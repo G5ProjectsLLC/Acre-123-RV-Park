@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro';
+import { rates, sites } from '../data/site';
+const count30 = sites.filter((s) => s.amp === 30).length;
+const count50 = sites.filter((s) => s.amp === 50).length;
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+---
+<section class="rates" id="rates" aria-labelledby="rates-title">
+  <!-- The wavy edge echoes the brown corners of the park's entrance banner. -->
+  <svg class="rates__edge rates__edge--top" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 48V27C110 8 205 41 330 24S555 3 700 23s240 21 365-2 255-20 375 1v26z" />
+  </svg>
+
+  <div class="wrap">
+    <div class="rates__head">
+      <h2 id="rates-title">Weekly and monthly rates</h2>
+      <p>Full hookups on every site, with all utilities included in the price.</p>
+    </div>
+
+    <div class="rates__grid">
+      <article class="rate rate--monthly">
+        <h3>Monthly</h3>
+        <dl class="rate__rows">
+          <div>
+            <dt>30 amp site</dt>
+            <dd class="tnum"><span class="rate__price">${rates.monthly30}</span> a month</dd>
+          </div>
+          <div>
+            <dt>50 amp site</dt>
+            <dd class="tnum"><span class="rate__price">${rates.monthly50}</span> a month</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="rate rate--weekly">
+        <h3>Weekly</h3>
+        <dl class="rate__rows">
+          <div>
+            <dt>30 or 50 amp site</dt>
+            <dd class="tnum"><span class="rate__price">${rates.weekly}</span> a week</dd>
+          </div>
+        </dl>
+      </article>
+
+      <div class="rates__aside">
+        <p class="rates__amps">
+          <Icon name="zap" size={22} />
+          <span>The park has {words[count30]} 30 amp sites and {words[count50]} 50 amp sites.</span>
+        </p>
+        <div class="btn-row" data-hide-actionbar>
+          <a class="btn btn--on-dark btn--primary" href="#request">Request a site<Icon name="arrow-right" size={20} /></a>
+          <a class="btn btn--on-dark btn--secondary" href="#sites">See the park map</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="rates__edge rates__edge--bottom" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0v22c140 22 250-14 390 2s230 26 360 6 260-30 390-8 220 16 300 0V0z" />
+  </svg>
+</section>
+
+<style>
+  .rates {
+    position: relative;
+    background: var(--leather);
+    color: var(--cream);
+    padding-block: calc(var(--sec-y) * 0.85);
+    margin-block: 40px;
+  }
+  .rates__edge { position: absolute; left: 0; width: 100%; height: 40px; fill: var(--leather); }
+  .rates__edge--top { bottom: calc(100% - 1px); }
+  .rates__edge--bottom { top: calc(100% - 1px); }
+
+  .rates__head { display: grid; gap: 14px; margin-bottom: 44px; max-width: 40rem; }
+  .rates__head p { font-size: var(--t-lead); color: rgb(244 238 227 / 0.82); }
+
+  .rates__grid { display: grid; gap: 16px; }
+  .rate {
+    background: rgb(244 238 227 / 0.06);
+    border: 1px solid rgb(244 238 227 / 0.18);
+    border-radius: var(--r-lg);
+    padding: 28px 24px;
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    transition: transform 0.3s var(--ease-out), border-color 0.3s;
+  }
+  .rate:hover { transform: translateY(-2px); border-color: rgb(226 196 141 / 0.6); }
+  .rate h3 { color: var(--gold-light); font-size: var(--t-small); font-family: var(--font-body); font-weight: 600; letter-spacing: 0; }
+  .rate__rows { margin: 0; display: grid; }
+  .rate__rows > div {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px;
+    padding-block: 14px;
+    border-bottom: 1px solid rgb(244 238 227 / 0.16);
+  }
+  .rate__rows > div:first-child { padding-top: 0; }
+  .rate__rows > div:last-child { border-bottom: 0; padding-bottom: 0; }
+  .rate__rows dt { font-size: 1.0625rem; color: rgb(244 238 227 / 0.86); }
+  .rate__rows dd { margin: 0; color: rgb(244 238 227 / 0.86); }
+  .rate__price {
+    font: 600 clamp(2.5rem, 1.9rem + 2.4vw, 3.5rem)/1 var(--font-display);
+    color: var(--cream);
+    letter-spacing: -0.02em;
+    margin-right: 4px;
+  }
+
+  .rates__aside { display: grid; gap: 24px; align-content: end; padding-top: 16px; }
+  .rates__amps { display: flex; gap: 12px; align-items: flex-start; font-size: 1.125rem; color: rgb(244 238 227 / 0.9); }
+  .rates__amps :global(svg) { color: var(--gold-light); flex: none; margin-top: 3px; }
+
+  @media (min-width: 640px) {
+    .rates__grid { grid-template-columns: 1fr 1fr; }
+    .rates__aside { grid-column: 1 / -1; }
+    .rate { padding: 32px; }
+  }
+  @media (min-width: 1024px) {
+    .rates__grid { grid-template-columns: 5fr 4fr 3fr; gap: 24px; }
+    .rates__aside { grid-column: auto; padding-top: 0; }
+    .rates__aside .btn-row { flex-direction: column; align-items: stretch; }
+  }
+</style>

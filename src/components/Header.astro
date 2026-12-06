@@ -1,0 +1,192 @@
+---
+import { Image } from 'astro:assets';
+import mark from '../assets/brand/camper-mark.png';
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+const links = [
+  { href: '/#rates', label: 'Rates' },
+  { href: '/#amenities', label: 'Amenities' },
+  { href: '/#laundromat', label: 'Laundromat' },
+  { href: '/#sites', label: 'Park map' },
+  { href: '/#reviews', label: 'Reviews' },
+  { href: '/#location', label: 'Location' },
+];
+---
+<header class="nav" data-nav>
+  <div class="wrap nav__bar">
+    <a class="nav__brand" href="/#top" aria-label={`${site.name}, back to the top`}>
+      <Image src={mark} alt="" width={46} height={39} loading="eager" class="nav__mark" />
+      <span class="nav__name">Acre 123 <span>RV Park</span></span>
+    </a>
+
+    <nav class="nav__links" aria-label="Main">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+
+    <div class="nav__actions">
+      <a class="nav__phone" href={site.phoneHref}>
+        <Icon name="phone" size={18} />
+        <span class="tnum">{site.phone}</span>
+      </a>
+      <a class="btn btn--primary nav__cta" href="/#request">Request a site</a>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-sheet" data-menu-toggle>
+        <span class="visually-hidden" data-menu-label>Open menu</span>
+        <Icon name="menu" size={24} class="nav__icon-open" />
+        <Icon name="x" size={24} class="nav__icon-close" />
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet" id="menu-sheet" hidden data-menu-sheet>
+    <nav class="wrap sheet__inner" aria-label="Menu">
+      {links.map((l) => <a class="sheet__link" href={l.href}>{l.label}</a>)}
+      <div class="sheet__foot">
+        <a class="btn btn--primary" href="/#request">Request a site</a>
+        <a class="btn btn--secondary" href={site.phoneHref}><Icon name="phone" size={20} />Call {site.phone}</a>
+        <p class="sheet__address">{site.street}, {site.cityLine}</p>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav__bar {
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .nav__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    margin-right: auto;
+    min-height: 44px;
+  }
+  .nav__mark { width: 40px; height: auto; }
+  .nav__name {
+    font: 600 1.3125rem/1 var(--font-display);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .nav__name span { color: var(--saddle); }
+
+  .nav__links { display: none; gap: 4px; }
+  .nav__links a {
+    position: relative;
+    padding: 10px 10px;
+    font-size: 0.96875rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .nav__links a::after {
+    content: '';
+    position: absolute;
+    left: 10px; right: 10px; bottom: 4px;
+    height: 1.5px;
+    background: var(--saddle);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .nav__links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+  .nav__actions { display: flex; align-items: center; gap: 12px; }
+  .nav__phone {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    text-decoration: none;
+    min-height: 44px;
+    padding-inline: 4px;
+  }
+  .nav__phone:hover { color: var(--saddle); }
+  .nav__cta { display: none; --btn-h: 46px; padding-inline: 20px; }
+
+  .nav__toggle {
+    width: 48px; height: 48px;
+    display: inline-grid; place-items: center;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .nav__toggle :global(svg) { grid-area: 1 / 1; }
+  .nav__toggle :global(.nav__icon-close) { display: none; }
+  .nav__toggle[aria-expanded='true'] :global(.nav__icon-open) { display: none; }
+  .nav__toggle[aria-expanded='true'] :global(.nav__icon-close) { display: block; }
+
+  @media (min-width: 640px) {
+    .nav__cta { display: inline-flex; }
+  }
+  @media (min-width: 1100px) {
+    .nav__links { display: flex; }
+    .nav__toggle { display: none; }
+  }
+  @media (min-width: 1280px) {
+    .nav__phone { display: inline-flex; }
+  }
+
+  .sheet {
+    position: fixed;
+    inset: var(--nav-h) 0 0;
+    background: var(--cream);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sheet__inner { display: flex; flex-direction: column; padding-block: 16px 40px; }
+  .sheet__link {
+    display: flex; align-items: center;
+    min-height: 60px;
+    border-bottom: 1px solid var(--line);
+    font: 500 1.625rem/1.1 var(--font-display);
+    text-decoration: none;
+  }
+  .sheet__foot { display: grid; gap: 12px; margin-top: 28px; }
+  .sheet__foot .btn { width: 100%; }
+  .sheet__address { color: var(--ink-soft); margin-top: 8px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet:not([hidden]) .sheet__link { animation: sheet-in 0.45s var(--ease-out) both; }
+    .sheet:not([hidden]) .sheet__link:nth-child(2) { animation-delay: 30ms; }
+    .sheet:not([hidden]) .sheet__link:nth-child(3) { animation-delay: 60ms; }
+    .sheet:not([hidden]) .sheet__link:nth-child(4) { animation-delay: 90ms; }
+    .sheet:not([hidden]) .sheet__link:nth-child(5) { animation-delay: 120ms; }
+    .sheet:not([hidden]) .sheet__link:nth-child(6) { animation-delay: 150ms; }
+    @keyframes sheet-in { from { opacity: 0; transform: translateY(12px); } }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const sheet = document.querySelector<HTMLElement>('[data-menu-sheet]');
+  const label = document.querySelector<HTMLElement>('[data-menu-label]');
+  if (toggle && sheet && label) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      sheet.hidden = !open;
+      label.textContent = open ? 'Close menu' : 'Open menu';
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    sheet.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !sheet.hidden) { setOpen(false); toggle.focus(); }
+    });
+    matchMedia('(min-width: 1100px)').addEventListener('change', (m) => { if (m.matches) setOpen(false); });
+  }
+</script>

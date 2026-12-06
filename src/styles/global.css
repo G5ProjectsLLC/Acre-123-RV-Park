@@ -1,0 +1,205 @@
+/* Acre 123 RV Park design system.
+   Colours come from the park's own banner: its cream vinyl, the saddle-brown
+   wave corners and the gold of the camper logo. Mobile first; breakpoints at
+   640px (tablet) and 1024px (desktop). */
+
+@import '@fontsource/zilla-slab/500.css';
+@import '@fontsource/zilla-slab/600.css';
+@import '@fontsource-variable/rethink-sans';
+
+:root {
+  /* Colour */
+  --cream: #f4eee3;          /* page ground: the banner's vinyl */
+  --cream-deep: #ebe2d2;     /* alternate ground */
+  --paper: #fbf8f2;          /* cards and fields */
+  --ink: #2b2118;            /* walnut text */
+  --ink-soft: #5c4b3b;       /* secondary text, 7:1 on cream */
+  --line: rgb(43 33 24 / 0.14);
+  --line-strong: rgb(43 33 24 / 0.28);
+  --saddle: #7a4e2d;         /* the banner's wave corners: main actions */
+  --saddle-dark: #63401f;
+  --leather: #4a3021;        /* the rates band */
+  --gold: #c39446;           /* logo gold: small marks only */
+  --gold-light: #e2c48d;
+  --sage: #5d6b45;           /* 30 amp marker */
+  --focus: #a15c1c;
+
+  /* Type */
+  --font-display: 'Zilla Slab', Georgia, 'Times New Roman', serif;
+  --font-body: 'Rethink Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --t-h1: clamp(2.5rem, 1.55rem + 4vw, 4.75rem);
+  --t-h2: clamp(2rem, 1.45rem + 2.2vw, 3.25rem);
+  --t-h3: clamp(1.375rem, 1.2rem + 0.6vw, 1.625rem);
+  --t-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
+
+  /* Space and shape */
+  --gut: 24px;
+  --wrap: 1200px;
+  --sec-y: 88px;
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 20px;
+  --nav-h: 64px;
+  --bar-h: 0px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --shadow: 0 1px 2px rgb(43 33 24 / 0.06), 0 12px 32px -12px rgb(43 33 24 / 0.28);
+}
+
+@media (min-width: 640px) {
+  :root { --gut: 40px; --sec-y: 112px; --nav-h: 72px; }
+}
+@media (min-width: 1024px) {
+  :root { --gut: 64px; --sec-y: 136px; --nav-h: 80px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+  background: var(--cream);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 { font-size: var(--t-h1); }
+h2 { font-size: var(--t-h2); font-weight: 500; }
+h3 { font-size: var(--t-h3); font-weight: 500; line-height: 1.15; }
+p { margin: 0; text-wrap: pretty; }
+
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+
+::selection { background: var(--gold-light); color: var(--ink); }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Scrollbar in the park's colours */
+html { scrollbar-color: #b9a688 var(--cream); }
+
+.wrap {
+  width: min(100% - 2 * var(--gut), var(--wrap));
+  margin-inline: auto;
+}
+
+.section { padding-block: var(--sec-y); position: relative; }
+
+.section-head { display: grid; gap: 16px; margin-bottom: 40px; max-width: 46rem; }
+.section-head p { color: var(--ink-soft); font-size: var(--t-lead); line-height: 1.5; }
+@media (min-width: 1024px) { .section-head { margin-bottom: 56px; } }
+
+.lead { font-size: var(--t-lead); line-height: 1.55; color: var(--ink-soft); }
+.tnum { font-variant-numeric: tabular-nums lining-nums; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute; left: 12px; top: -100px; z-index: 100;
+  background: var(--ink); color: var(--cream); padding: 12px 18px; border-radius: var(--r-sm);
+  font-weight: 500; text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+/* Buttons: one filled style for the main action, one outlined style for the rest. */
+.btn {
+  --btn-h: 52px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: var(--btn-h);
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font: 500 1.0625rem/1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.2s var(--ease-out), background-color 0.2s, border-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn--primary { background: var(--saddle); color: #fff; box-shadow: 0 6px 16px -8px rgb(74 48 33 / 0.7); }
+.btn--primary:hover { background: var(--saddle-dark); transform: translateY(-2px); box-shadow: 0 10px 22px -10px rgb(74 48 33 / 0.8); }
+.btn--secondary { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.btn--secondary:hover { border-color: var(--ink); background: rgb(43 33 24 / 0.04); transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn--on-dark.btn--secondary { color: var(--cream); border-color: rgb(244 238 227 / 0.45); }
+.btn--on-dark.btn--secondary:hover { border-color: var(--cream); background: rgb(244 238 227 / 0.08); }
+.btn--on-dark.btn--primary { background: var(--cream); color: var(--leather); }
+.btn--on-dark.btn--primary:hover { background: #fff; }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 639px) {
+  .btn-row { flex-direction: column; }
+  .btn-row .btn { width: 100%; }
+}
+
+/* Text link with a drawn underline */
+.link {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.3s var(--ease-out);
+  padding-bottom: 2px;
+}
+.link:hover { background-size: 0% 1px; background-position: 100% 100%; }
+
+/* Photographs */
+.photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--cream-deep);
+  margin: 0;
+}
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+
+/* A slow drift inside the frame as the photo scrolls past (browsers that support it). */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .photo--drift img {
+      scale: 1.12;
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    @keyframes drift {
+      from { translate: 0 -5%; }
+      to { translate: 0 5%; }
+    }
+  }
+}
+
+.stars { display: inline-flex; gap: 2px; color: var(--gold); }
+.stars svg { width: 18px; height: 18px; }

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.taste-skill/chrome-*
+.impeccable/review/
+shots/
+__pycache__/
+.taste-skill/

@@ -1,0 +1,76 @@
+---
+import { Picture } from 'astro:assets';
+import groundsPhoto from '../assets/photos/rv-site-gravel-pad.jpg';
+import Icon from './Icon.astro';
+
+const items = [
+  { icon: 'plug', title: 'Full hookups', text: 'Water, sewer and electric at every site.' },
+  { icon: 'zap', title: '30 or 50 amp', text: 'Five sites of each. Tell us which your rig needs.' },
+  { icon: 'receipt', title: 'Utilities included', text: 'Utilities are part of your weekly or monthly rate.' },
+  { icon: 'wifi', title: 'High-speed Wi-Fi', text: 'Wi-Fi for guests, included with your stay.' },
+  { icon: 'paw-print', title: 'Pet friendly', text: 'Bring your dog along. Pets are welcome.' },
+  { icon: 'washing-machine', title: 'On-site laundromat', text: 'Do laundry a short walk from your site.' },
+];
+---
+<section class="section amenities" id="amenities" aria-labelledby="amenities-title">
+  <div class="wrap amenities__grid">
+    <div class="amenities__text">
+      <div class="section-head">
+        <h2 id="amenities-title">What comes with every site</h2>
+        <p>Gravel pads with grass between neighbors, and the basics you need for a long stay.</p>
+      </div>
+      <ul class="amenities__list" role="list">
+        {items.map((i) => (
+          <li class="amenity">
+            <span class="amenity__icon"><Icon name={i.icon} size={24} /></span>
+            <div>
+              <h3>{i.title}</h3>
+              <p>{i.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <figure class="photo photo--drift amenities__photo">
+      <Picture
+        src={groundsPhoto}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 1000, 1500]}
+        sizes="(min-width: 1024px) 40vw, 100vw"
+        alt="An open gravel RV site with its hookup posts along the fence, and a travel trailer parked beyond it"
+      />
+    </figure>
+  </div>
+</section>
+
+<style>
+  .amenities__grid { display: grid; gap: 40px; }
+  .amenities__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .amenity {
+    display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start;
+    padding-block: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .amenity h3 { font-size: 1.25rem; margin-bottom: 4px; }
+  .amenity p { color: var(--ink-soft); }
+  .amenity__icon {
+    width: 48px; height: 48px; border-radius: 999px;
+    display: grid; place-items: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--saddle);
+    transition: transform 0.35s var(--ease-out), background-color 0.25s, color 0.25s;
+  }
+  .amenity:hover .amenity__icon { transform: rotate(-8deg) scale(1.06); background: var(--saddle); color: var(--cream); }
+  .amenities__photo { aspect-ratio: 4 / 3; }
+  .amenities__photo :global(img) { object-position: 28% 62%; }
+
+  @media (min-width: 640px) {
+    .amenities__list { grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  }
+  @media (min-width: 1024px) {
+    .amenities__grid { grid-template-columns: 7fr 5fr; gap: 72px; align-items: center; }
+    .amenities__photo { aspect-ratio: 4 / 5; }
+  }
+</style>
