@@ -245,7 +245,9 @@ const trees: Pt[] = [
 
   .parkmap__label { font: 500 20px var(--font-body); fill: #3d342b; }
   .parkmap__label--entrance { font-size: 17px; fill: #5c4b3b; }
-  .parkmap__road-name { font: 600 22px var(--font-body); fill: #f4eee3; letter-spacing: 0.04em; paint-order: stroke; stroke: #4b4540; stroke-width: 14px; stroke-linejoin: round; }
+  /* Road names are plain white on the road, with no outline: the centre line breaks around them, and some
+     phone browsers draw an outline on SVG text letter by letter, over the letter before it. */
+  .parkmap__road-name { font: 600 22px var(--font-body); fill: #f4eee3; letter-spacing: 0.04em; }
   .light-tag { fill: #fbf8f2; stroke: #2b2118; stroke-width: 2; }
   .light-box { fill: #2b2118; }
   .light-name { font: 600 19px var(--font-body); fill: var(--ink); }
@@ -346,7 +348,7 @@ const trees: Pt[] = [
     .site__num { transform: translateY(10px); }
     .parkmap__label { font-size: 30px; }
     .parkmap__label--entrance { font-size: 26px; }
-    .parkmap__road-name { font-size: 30px; stroke-width: 18px; }
+    .parkmap__road-name { font-size: 30px; }
     .parkmap__light { transform: scale(1.45); }
   }
 
