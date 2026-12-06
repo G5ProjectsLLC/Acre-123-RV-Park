@@ -30,16 +30,37 @@ const cross = (() => {
   return add(h1, mul(d1, t));
 })();
 
-const hwyPath = `M${f(add(cross, mul(u1, -900)))} L${f(add(cross, mul(u1, 700)))}`;
+const hwyFrom = add(cross, mul(u1, -900)), hwyTo = add(cross, mul(u1, 700));
 // Helena Rd crosses Hwy 123 at the light and carries on past the edge of the map.
-const helenaPath = `M${f(add(cross, mul(u2, -700)))} L${f(add(cross, mul(u2, 1100)))}`;
+const helenaFrom = add(cross, mul(u2, -700)), helenaTo = add(cross, mul(u2, 1100));
+const hwyPath = `M${f(hwyFrom)} L${f(hwyTo)}`;
+const helenaPath = `M${f(helenaFrom)} L${f(helenaTo)}`;
 
 // Driveway: where the diagonal drive meets Helena Rd.
 const e1: Pt = [523, 558], e2: Pt = [590, 496];
 const apron = `M${f(e1)} L${f(e2)} L${f(add(e2, mul(n2, GAP + 2)))} L${f(add(e1, mul(n2, GAP + 2)))} Z`;
 
+// Road names sit on the centre line: Hwy 123 beside site 8, Helena Rd between the lot's corner and
+// the driveway, clear of it.
 const hwyLabel = add(add(B, mul(n1, OFF)), mul(u1, 120));
-const helenaLabel = add(add(D, mul(n2, OFF)), mul(u2, -240));
+const helenaLabel = add(add(D, mul(n2, OFF)), mul(u2, -140));
+
+// The yellow centre line breaks where a road's name sits, so no dash runs into the letters. The piece
+// before a break ends on a whole dash and the piece after starts with one (dashes are 22 on, 18 off,
+// as in .road-line). Each break fits the name at phone size, where it is largest (128 and 147 units
+// long), with 24 units of clear road at both ends.
+const DASH = 22, PERIOD = 40;
+const dot = (p: Pt, q: Pt) => p[0] * q[0] + p[1] * q[1];
+const brokenLine = (from: Pt, to: Pt, at: Pt, half: number): string[] => {
+  const dir = unit(sub(to, from));
+  const s0 = dot(sub(at, from), dir) - half, s1 = s0 + 2 * half;
+  const lead = DASH + PERIOD * Math.ceil(Math.max(0, s0 - DASH) / PERIOD);   // starts off the map
+  return [
+    `M${f(add(from, mul(dir, s0 - lead)))} L${f(add(from, mul(dir, s0)))}`,
+    `M${f(add(from, mul(dir, s1)))} L${f(to)}`,
+  ];
+};
+const centreLines = [...brokenLine(hwyFrom, hwyTo, hwyLabel, 88), ...brokenLine(helenaFrom, helenaTo, helenaLabel, 98)];
 
 interface Pad { id: number; cx: number; cy: number; w: number; h: number; a: number }
 const pads: Pad[] = [
@@ -98,8 +119,7 @@ const trees: Pt[] = [
           <g class="parkmap__roads" aria-hidden="true">
             <path d={hwyPath} class="road" />
             <path d={helenaPath} class="road" />
-            <path d={hwyPath} class="road-line" />
-            <path d={helenaPath} class="road-line" />
+            {centreLines.map((d) => <path d={d} class="road-line" />)}
             <path d={apron} class="apron" />
           </g>
 
