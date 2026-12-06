@@ -67,5 +67,36 @@ const jsonLd = {
     </main>
     <Footer />
     {actionBar && <ActionBar />}
+    <script>
+      // In-page links: centre the section's content in the space below the fixed header.
+      // Sections taller than that space line up just under the header instead.
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+      const navHeight = () => document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+      const scrollToSection = (el: HTMLElement, smooth: boolean) => {
+        const content = (el.querySelector(':scope > .wrap') as HTMLElement | null) ?? el;
+        const box = content.getBoundingClientRect();
+        const nav = navHeight();
+        const room = innerHeight - nav;
+        const gap = box.height < room ? (room - box.height) / 2 : 16;
+        const top = Math.max(0, scrollY + box.top - nav - gap);
+        scrollTo({ top, behavior: smooth && !reduce.matches ? 'smooth' : 'auto' });
+      };
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = (e.target as HTMLElement).closest('a');
+        if (!a || a.origin !== location.origin || a.pathname !== location.pathname || !a.hash) return;
+        const el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+        if (!el) return;
+        e.preventDefault();
+        history.pushState(null, '', a.hash);
+        scrollToSection(el, true);
+        el.setAttribute('tabindex', '-1');
+        el.focus({ preventScroll: true });
+      });
+      addEventListener('load', () => {
+        const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        if (el) scrollToSection(el, false);
+      });
+    </script>
   </body>
 </html>

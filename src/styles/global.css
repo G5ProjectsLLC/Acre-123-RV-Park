@@ -203,3 +203,4 @@ html { scrollbar-color: #b9a688 var(--cream); }
 
 .stars { display: inline-flex; gap: 2px; color: var(--gold); }
 .stars svg { width: 18px; height: 18px; }
+[tabindex="-1"]:focus { outline: none; }

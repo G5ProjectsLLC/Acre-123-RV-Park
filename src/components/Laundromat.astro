@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import frontPhoto from '../assets/photos/laundromat-front.jpg';
 import anglePhoto from '../assets/photos/laundromat-angle.jpg';
+import machinesPhoto from '../assets/photos/laundromat-machines.jpg';
 ---
 <section class="section laundromat" id="laundromat" aria-labelledby="laundromat-title">
   <div class="wrap laundromat__grid">
@@ -9,8 +10,17 @@ import anglePhoto from '../assets/photos/laundromat-angle.jpg';
       <h2 id="laundromat-title">An on-site laundromat for guests</h2>
       <p class="lead">
         Laundry day stays at the park. The laundromat sits on the property, a short walk from every site, so there's
-        no drive into town with a full basket.
+        no drive into town with a full basket. Inside are two top-load washers and two dryers.
       </p>
+      <figure class="photo photo--drift laundromat__machines">
+        <Picture
+          src={machinesPhoto}
+          formats={['avif', 'webp']}
+          widths={[400, 600, 919]}
+          sizes="(min-width: 1024px) 34vw, 100vw"
+          alt="Inside the laundromat: two white top-load washers on the left and two front-load dryers on the right, on a wood-look floor"
+        />
+      </figure>
       <a class="link" href="#sites">Find it on the park map</a>
     </div>
 
@@ -42,6 +52,9 @@ import anglePhoto from '../assets/photos/laundromat-angle.jpg';
   .laundromat__grid { display: grid; gap: 40px; }
   .laundromat__text { display: grid; gap: 20px; align-content: start; justify-items: start; max-width: 34rem; }
 
+  .laundromat__machines { width: 100%; aspect-ratio: 16 / 10; }
+  .laundromat__machines :global(img) { object-position: 50% 60%; }
+
   .laundromat__photos {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
@@ -62,7 +75,7 @@ import anglePhoto from '../assets/photos/laundromat-angle.jpg';
   .laundromat__photos .photo:hover :global(img) { transform: scale(1.03); }
 
   @media (min-width: 1024px) {
-    .laundromat__grid { grid-template-columns: 5fr 7fr; gap: 72px; align-items: center; }
+    .laundromat__grid { grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
     .laundromat__text { gap: 24px; }
   }
 
