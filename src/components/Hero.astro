@@ -28,7 +28,7 @@ import { site, rates } from '../data/site';
         src={heroPhoto}
         formats={['avif', 'webp']}
         widths={[480, 720, 960, 1125]}
-        sizes="(min-width: 1024px) 50vw, 100vw"
+        sizes="(min-width: 1328px) 568px, (min-width: 1024px) 43vw, 90vw"
         alt="Acre 123 RV Park: gravel sites and grass under tall trees, with a travel trailer parked by the fence line"
         loading="eager"
         fetchpriority="high"
@@ -44,7 +44,7 @@ import { site, rates } from '../data/site';
   }
   .hero__grid { display: grid; gap: 40px; }
   .hero__text { display: grid; gap: 24px; align-content: start; }
-  .hero__title { max-width: 13ch; }
+  .hero__title { max-width: 13ch; font-size: min(var(--t-h1), 11.5vw); }   /* stays inside a phone screen at large text settings */
   .hero__lead { font-size: var(--t-lead); line-height: 1.55; color: var(--ink-soft); max-width: 34rem; }
   .hero__lead strong { color: var(--ink); font-weight: 600; }
   .hero__actions { margin-top: 4px; }
@@ -76,6 +76,12 @@ import { site, rates } from '../data/site';
       width: 100%;
       justify-self: end;
     }
+  }
+
+  /* Small laptops: a wider text column and a smaller headline keep the hero on one screen. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .hero__grid { grid-template-columns: 6fr 5fr; gap: 48px; }
+    .hero__title { font-size: 3.6rem; }
   }
 
   /* Entrance: the photograph opens upward from the ground line, the words rise in. */

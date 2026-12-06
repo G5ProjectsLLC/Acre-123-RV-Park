@@ -4,6 +4,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ActionBar from '../components/ActionBar.astro';
 import { site, rates } from '../data/site';
+// The two faces seen on the first screen load first, so the headline never swaps fonts.
+import headingFont from '@fontsource/zilla-slab/files/zilla-slab-latin-600-normal.woff2?url';
+import bodyFont from '@fontsource-variable/rethink-sans/files/rethink-sans-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -24,6 +27,7 @@ const jsonLd = {
   url: site.domain,
   telephone: '+1-830-583-5739',
   email: site.email,
+  image: new URL('/share.jpg', site.domain).href,
   priceRange: `$${rates.weekly}–$${rates.monthly50}`,
   address: {
     '@type': 'PostalAddress',
@@ -42,11 +46,12 @@ const jsonLd = {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#f4eee3" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -90,8 +95,9 @@ const jsonLd = {
         e.preventDefault();
         history.pushState(null, '', a.hash);
         scrollToSection(el, true);
-        el.setAttribute('tabindex', '-1');
-        el.focus({ preventScroll: true });
+        const heading = (el.querySelector('h1, h2') as HTMLElement | null) ?? el;
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
       });
       addEventListener('load', () => {
         const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));

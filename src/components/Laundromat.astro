@@ -9,7 +9,7 @@ import machinesPhoto from '../assets/photos/laundromat-machines.jpg';
     <div class="laundromat__text">
       <h2 id="laundromat-title">An on-site laundromat for guests</h2>
       <p class="lead">
-        Laundry day stays at the park. The laundromat sits on the property, a short walk from every site, so there's
+        Laundry day stays at the park. The laundromat sits on the property, a short walk from every site, so there’s
         no drive into town with a full basket. Inside are two top-load washers and two dryers.
       </p>
       <figure class="photo photo--drift laundromat__machines">
@@ -17,7 +17,7 @@ import machinesPhoto from '../assets/photos/laundromat-machines.jpg';
           src={machinesPhoto}
           formats={['avif', 'webp']}
           widths={[400, 600, 919]}
-          sizes="(min-width: 1024px) 34vw, 100vw"
+          sizes="(min-width: 1328px) 568px, (min-width: 1024px) 41vw, 90vw"
           alt="Inside the laundromat: two white top-load washers on the left and two front-load dryers on the right, on a wood-look floor"
         />
       </figure>
@@ -30,8 +30,8 @@ import machinesPhoto from '../assets/photos/laundromat-machines.jpg';
           src={frontPhoto}
           formats={['avif', 'webp']}
           widths={[400, 700, 1000, 1500]}
-          sizes="(min-width: 1024px) 36vw, 60vw"
-          alt="The front of the park's laundromat: a gray building with a white door and a window"
+          sizes="(min-width: 1328px) 379px, (min-width: 1024px) 29vw, 62vw"
+          alt="The front of the park’s laundromat: a gray building with a white door and a window"
         />
       </figure>
       <figure class="photo laundromat__angle">
@@ -39,7 +39,7 @@ import machinesPhoto from '../assets/photos/laundromat-machines.jpg';
           src={anglePhoto}
           formats={['avif', 'webp']}
           widths={[300, 500, 800, 1321]}
-          sizes="(min-width: 1024px) 24vw, 45vw"
+          sizes="(min-width: 1328px) 284px, (min-width: 1024px) 22vw, 46vw"
           alt="The laundromat seen from the side, on a gravel pad surrounded by grass"
         />
       </figure>
@@ -50,7 +50,8 @@ import machinesPhoto from '../assets/photos/laundromat-machines.jpg';
 <style>
   .laundromat { overflow: clip; }
   .laundromat__grid { display: grid; gap: 40px; }
-  .laundromat__text { display: grid; gap: 20px; align-content: start; justify-items: start; max-width: 34rem; }
+  .laundromat__text { display: grid; gap: 20px; align-content: start; justify-items: start; }
+  .laundromat__text > :is(h2, p) { max-width: 34rem; }
 
   .laundromat__machines { width: 100%; aspect-ratio: 16 / 10; }
   .laundromat__machines :global(img) { object-position: 50% 60%; }

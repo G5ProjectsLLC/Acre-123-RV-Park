@@ -7,7 +7,7 @@ import { site, sites } from '../data/site';
     <div class="request__intro">
       <h2 id="request-title">Request a site</h2>
       <p class="lead">
-        Tell us when you're coming and what you're bringing. We'll get back to you about open sites and next steps.
+        Tell us when you’re coming and what you’re bringing. We’ll get back to you about open sites and next steps.
       </p>
       <div class="request__call" data-hide-actionbar>
         <p>Rather talk it through?</p>
@@ -150,6 +150,7 @@ import { site, sites } from '../data/site';
   .field__optional { color: var(--ink-soft); font-weight: 400; }
   .field input, .field select, .field textarea {
     width: 100%;
+    min-width: 0;   /* the date picker's built-in width can't push the form past a small screen */
     min-height: 50px;
     padding: 12px 14px;
     font: 400 1rem/1.4 var(--font-body);
@@ -205,6 +206,12 @@ import { site, sites } from '../data/site';
   const form = document.querySelector<HTMLFormElement>('[data-request-form]');
   if (form) {
     const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    addEventListener('pageshow', () => {
+      submitBtn.disabled = false;
+      status.textContent = '';
+      status.style.color = '';
+    });
     const date = form.querySelector<HTMLInputElement>('#f-date');
     if (date) {
       const t = new Date();
@@ -258,6 +265,7 @@ import { site, sites } from '../data/site';
       }
       status.textContent = 'Sending your request…';
       status.style.color = 'var(--ink-soft)';
+      submitBtn.disabled = true;
     });
   }
 </script>

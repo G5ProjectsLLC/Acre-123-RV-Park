@@ -74,7 +74,7 @@ const links = [
   }
   .nav__mark { width: 40px; height: auto; }
   .nav__name {
-    font: 600 1.3125rem/1 var(--font-display);
+    font: 600 min(1.3125rem, 6vw)/1 var(--font-display);   /* capped so large phone text settings can't push the menu off screen */
     letter-spacing: -0.01em;
     white-space: nowrap;
   }

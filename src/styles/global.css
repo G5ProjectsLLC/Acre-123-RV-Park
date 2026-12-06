@@ -13,7 +13,7 @@
   --cream-deep: #ebe2d2;     /* alternate ground */
   --paper: #fbf8f2;          /* cards and fields */
   --ink: #2b2118;            /* walnut text */
-  --ink-soft: #5c4b3b;       /* secondary text, 7:1 on cream */
+  --ink-soft: #554535;       /* secondary text: 7:1 or better on every light ground, for reading outdoors */
   --line: rgb(43 33 24 / 0.14);
   --line-strong: rgb(43 33 24 / 0.28);
   --saddle: #7a4e2d;         /* the banner's wave corners: main actions */
@@ -59,6 +59,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--nav-h) + 16px);
+  scroll-padding-bottom: calc(var(--bar-h) + 16px);   /* keep focused fields clear of the phone action bar */
   background: var(--cream);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -94,6 +95,7 @@ h3 { font-size: var(--t-h3); font-weight: 500; line-height: 1.15; }
 p { margin: 0; text-wrap: pretty; }
 
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+button, input, select, textarea { font: inherit; color: inherit; }
 
 ::selection { background: var(--gold-light); color: var(--ink); }
 
@@ -102,12 +104,15 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   outline-offset: 3px;
   border-radius: 4px;
 }
+/* On the dark rates band and footer the ring turns gold so it stays visible. */
+#rates, .footer { --focus: var(--gold-light); }
 
 /* Scrollbar in the park's colours */
 html { scrollbar-color: #b9a688 var(--cream); }
 
 .wrap {
   width: min(100% - 2 * var(--gut), var(--wrap));
+  width: min(100% - 2 * max(var(--gut), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)), var(--wrap));
   margin-inline: auto;
 }
 
@@ -153,6 +158,7 @@ html { scrollbar-color: #b9a688 var(--cream); }
 .btn--secondary { background: transparent; color: var(--ink); border-color: var(--line-strong); }
 .btn--secondary:hover { border-color: var(--ink); background: rgb(43 33 24 / 0.04); transform: translateY(-2px); }
 .btn:active { transform: translateY(0) scale(0.98); }
+.btn:disabled { opacity: 0.72; cursor: progress; transform: none; }
 .btn--on-dark.btn--secondary { color: var(--cream); border-color: rgb(244 238 227 / 0.45); }
 .btn--on-dark.btn--secondary:hover { border-color: var(--cream); background: rgb(244 238 227 / 0.08); }
 .btn--on-dark.btn--primary { background: var(--cream); color: var(--leather); }
@@ -162,6 +168,8 @@ html { scrollbar-color: #b9a688 var(--cream); }
 @media (max-width: 639px) {
   .btn-row { flex-direction: column; }
   .btn-row .btn { width: 100%; }
+  /* On a phone with large text a label may need two lines; it wraps instead of running off the screen. */
+  .btn { white-space: normal; text-align: center; line-height: 1.2; padding-block: 8px; }
 }
 
 /* Text link with a drawn underline */
@@ -172,7 +180,10 @@ html { scrollbar-color: #b9a688 var(--cream); }
   background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   transition: background-size 0.3s var(--ease-out);
   padding-bottom: 2px;
+  position: relative;
 }
+/* A standalone link gets a 44px tall tap area without changing how it looks. */
+.link::before { content: ''; position: absolute; inset: -8px -6px; }
 .link:hover { background-size: 0% 1px; background-position: 100% 100%; }
 
 /* Photographs */
@@ -203,4 +214,3 @@ html { scrollbar-color: #b9a688 var(--cream); }
 
 .stars { display: inline-flex; gap: 2px; color: var(--gold); }
 .stars svg { width: 18px; height: 18px; }
-[tabindex="-1"]:focus { outline: none; }

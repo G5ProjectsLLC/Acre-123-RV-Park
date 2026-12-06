@@ -38,7 +38,7 @@ import { site } from '../data/site';
     const update = () => {
       const hide = !phone.matches || onScreen.size > 0;
       bar.classList.toggle('is-hidden', hide);
-      document.documentElement.style.setProperty('--bar-h', phone.matches ? '72px' : '0px');
+      document.documentElement.style.setProperty('--bar-h', phone.matches ? 'calc(72px + env(safe-area-inset-bottom, 0px))' : '0px');
     };
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);

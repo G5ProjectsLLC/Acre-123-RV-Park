@@ -64,12 +64,12 @@ const trees: Pt[] = [
   <div class="wrap">
     <div class="section-head">
       <h2 id="map-title">Park map</h2>
-      <p>Ten sites off one gravel drive. Tap a site to see its electric service, rate and whether it's open, then request it.</p>
+      <p>Ten sites off one gravel drive. Tap a site to see its electric service, rate and whether it’s open, then request it.</p>
     </div>
 
     <div class="parkmap__layout" data-map data-csv={site.availabilityCsv}>
       <div class="parkmap__frame">
-        <svg class="parkmap__svg" viewBox="-40 -40 940 860" role="group" aria-label="Map of Acre 123 RV Park and its ten RV sites">
+        <svg class="parkmap__svg" viewBox="-40 -40 940 860" role="img" aria-label="Map of the park: ten RV sites and the laundromat off one gravel drive, at the stoplight where Helena Rd meets Hwy 123. Choose a site with the numbered buttons.">
           <defs>
             <pattern id="gravel" width="10" height="10" patternUnits="userSpaceOnUse">
               <rect width="10" height="10" fill="#e7d2a6" />
@@ -128,10 +128,6 @@ const trees: Pt[] = [
                 data-site={p.id}
                 data-amp={ampOf(p.id)}
                 style={`--i:${i}`}
-                tabindex="0"
-                role="button"
-                aria-pressed="false"
-                aria-label={`Site ${p.id}, ${ampOf(p.id)} amp`}
                 transform={`translate(${p.cx} ${p.cy}) rotate(${p.a})`}
               >
                 <g class="site__body">
@@ -158,18 +154,21 @@ const trees: Pt[] = [
           <text class="parkmap__road-name" transform={`translate(${f(hwyLabel)}) rotate(${deg(u1).toFixed(1)})`} text-anchor="middle" dominant-baseline="middle">Hwy 123</text>
           <text class="parkmap__road-name" transform={`translate(${f(helenaLabel)}) rotate(${(deg(u2) - 180).toFixed(1)})`} text-anchor="middle" dominant-baseline="middle">Helena Rd</text>
           <text class="parkmap__label parkmap__label--entrance" transform="translate(470 452) rotate(47)" text-anchor="middle">Entrance</text>
-          <g class="parkmap__light" transform={`translate(${f(cross)})`} aria-hidden="true">
-            <circle r="24" class="light-ring" />
-            <rect x="-8" y="-16" width="16" height="32" rx="5" />
-            <circle cy="-8" r="3.4" fill="#e0574a" />
-            <circle cy="0" r="3.4" fill="#e7b94a" />
-            <circle cy="8" r="3.4" fill="#6fae63" />
+          <!-- Stoplight marker: the light sits on the intersection, with its name on a tag beside it. -->
+          <g transform={`translate(${f(cross)})`} aria-hidden="true">
+            <g class="parkmap__light">
+              <rect class="light-tag" x="-108" y="-22" width="130" height="44" rx="22" />
+              <text class="light-name" x="-17" y="1" text-anchor="end" dominant-baseline="middle">Stoplight</text>
+              <rect class="light-box" x="-8" y="-16" width="16" height="32" rx="5" />
+              <circle cy="-8" r="3.4" fill="#e0574a" />
+              <circle cy="0" r="3.4" fill="#e7b94a" />
+              <circle cy="8" r="3.4" fill="#6fae63" />
+            </g>
           </g>
-          <text class="parkmap__label" transform={`translate(${f(add(cross, [-34, -30]))})`} text-anchor="end">Stoplight</text>
         </svg>
       </div>
 
-      <aside class="parkmap__panel" aria-live="polite">
+      <aside class="parkmap__panel">
         <div class="parkmap__legend" aria-hidden="true">
           <span><i class="dot dot--30"></i>30 amp</span>
           <span><i class="dot dot--50"></i>50 amp</span>
@@ -177,10 +176,11 @@ const trees: Pt[] = [
           <span data-status-legend hidden><i class="swatch swatch--taken"></i>Taken</span>
         </div>
         <p class="parkmap__open" data-open-summary hidden></p>
+        <p class="visually-hidden" role="status" data-map-status></p>
 
         <div class="parkmap__chips" role="group" aria-label="Choose a site">
           {sites.map((s) => (
-            <button type="button" class="chip" data-site-chip={s.id} data-amp={s.amp} aria-pressed="false">
+            <button type="button" class="chip" data-site-chip={s.id} data-amp={s.amp} aria-pressed="false" aria-label={`Site ${s.id}, ${s.amp} amp`}>
               <span class="visually-hidden">Site </span>{s.id}
             </button>
           ))}
@@ -197,7 +197,7 @@ const trees: Pt[] = [
               <div><dt>Monthly</dt><dd data-detail-monthly></dd></div>
             </dl>
             <p class="parkmap__note" data-detail-note hidden>This site is taken right now. You can still ask about it, or pick an open site.</p>
-            <a class="btn btn--primary" href="#request" data-detail-request data-hide-actionbar>Request this site<Icon name="arrow-right" size={20} /></a>
+            <a class="btn btn--primary" href="#request" data-detail-request data-hide-actionbar><span data-detail-request-label>Request this site</span><Icon name="arrow-right" size={20} /></a>
           </div>
         </div>
       </aside>
@@ -225,11 +225,12 @@ const trees: Pt[] = [
 
   .parkmap__label { font: 500 20px var(--font-body); fill: #3d342b; }
   .parkmap__label--entrance { font-size: 17px; fill: #5c4b3b; }
-  .parkmap__road-name { font: 600 22px var(--font-body); fill: #f4eee3; letter-spacing: 0.04em; paint-order: stroke; stroke: #4b4540; stroke-width: 10px; stroke-linejoin: round; }
-  .parkmap__light rect { fill: #2b2118; }
-  .light-ring { fill: #f4eee3; stroke: #2b2118; stroke-width: 2; }
+  .parkmap__road-name { font: 600 22px var(--font-body); fill: #f4eee3; letter-spacing: 0.04em; paint-order: stroke; stroke: #4b4540; stroke-width: 14px; stroke-linejoin: round; }
+  .light-tag { fill: #fbf8f2; stroke: #2b2118; stroke-width: 2; }
+  .light-box { fill: #2b2118; }
+  .light-name { font: 600 19px var(--font-body); fill: var(--ink); }
 
-  .site { cursor: pointer; outline: none; }
+  .site { cursor: pointer; }
   .site__body { transition: transform 0.25s var(--ease-out); }
   .site__pad { fill: url(#gravel); stroke: #a88552; stroke-width: 2.5; transition: stroke 0.2s, stroke-width 0.2s; }
   .site__num { font: 600 34px var(--font-display); fill: var(--ink); }
@@ -237,9 +238,8 @@ const trees: Pt[] = [
   .site__amp-bg { fill: var(--saddle); }
   .site[data-amp='30'] .site__amp-bg { fill: var(--sage); }
   .site:hover .site__body { transform: scale(1.06); }
-  .site:hover .site__pad, .site:focus-visible .site__pad { stroke: var(--ink); stroke-width: 4; }
-  .site:focus-visible .site__pad { stroke: var(--focus); stroke-width: 5; }
-  .site[aria-pressed='true'] .site__pad { fill: #f6e7c4; stroke: var(--saddle); stroke-width: 6; }
+  .site:hover .site__pad { stroke: var(--ink); stroke-width: 4; }
+  .site[data-selected] .site__pad { fill: #f6e7c4; stroke: var(--saddle); stroke-width: 6; }
 
   /* Availability from the Google Sheet. Open: green check badge. Taken: hatched and faded. */
   .site__open { display: none; }
@@ -248,9 +248,9 @@ const trees: Pt[] = [
   .site[data-status='vacant'] .site__open { display: inline; }
   .site[data-status='vacant'] .site__pad { stroke: var(--open); stroke-width: 3.5; }
   .site[data-status='occupied'] .site__pad { fill: url(#taken); stroke: #a99d89; }
-  .site[data-status='occupied'] .site__num { fill: #6f6253; }
+  .site[data-status='occupied'] .site__num { fill: var(--ink-soft); }
   .site[data-status='occupied'] .site__amp-bg { opacity: 0.6; }
-  .site[data-status='occupied'][aria-pressed='true'] .site__pad { stroke: var(--saddle); stroke-width: 6; }
+  .site[data-status='occupied'][data-selected] .site__pad { stroke: var(--saddle); stroke-width: 6; }
 
   .parkmap__panel {
     display: grid; gap: 20px; align-content: start;
@@ -285,8 +285,8 @@ const trees: Pt[] = [
   .chip[aria-pressed='true'] { background: var(--ink); color: var(--cream); border-color: var(--ink); }
   .chip[data-status='vacant'] { border-color: var(--open); border-width: 2.5px; }
   .chip[data-status='occupied'] {
-    color: #6f6253;
-    background: repeating-linear-gradient(45deg, #e4ddd0 0 4px, #d8d0c0 4px 8px);
+    color: var(--ink-soft);
+    background: repeating-linear-gradient(45deg, #e8e2d7 0 4px, #ddd5c7 4px 8px);
   }
   .chip[data-status][aria-pressed='true'] { background: var(--ink); color: var(--cream); border-color: var(--ink); }
 
@@ -296,6 +296,7 @@ const trees: Pt[] = [
   .swatch--open { background: #fbf8f2; border: 2.5px solid var(--open); }
   .swatch--taken { background: repeating-linear-gradient(45deg, #e4ddd0 0 3px, #cfc6b5 3px 6px); border: 1.5px solid #a99d89; }
   .parkmap__open { font-weight: 600; color: var(--open-ink); }
+  .parkmap__open.is-checking { font-weight: 500; color: var(--ink-soft); }
   .parkmap__open[hidden], .parkmap__status[hidden], .parkmap__note[hidden] { display: none; }
   .parkmap__status {
     justify-self: start;
@@ -325,7 +326,8 @@ const trees: Pt[] = [
     .site__num { transform: translateY(10px); }
     .parkmap__label { font-size: 30px; }
     .parkmap__label--entrance { font-size: 26px; }
-    .parkmap__road-name { font-size: 30px; }
+    .parkmap__road-name { font-size: 30px; stroke-width: 18px; }
+    .parkmap__light { transform: scale(1.45); }
   }
 
   @media (min-width: 1024px) {
@@ -361,6 +363,9 @@ const trees: Pt[] = [
     const statusEl = root.querySelector<HTMLElement>('[data-detail-status]')!;
     const note = root.querySelector<HTMLElement>('[data-detail-note]')!;
     const summary = root.querySelector<HTMLElement>('[data-open-summary]')!;
+    const live = root.querySelector<HTMLElement>('[data-map-status]')!;
+    const requestLabel = root.querySelector<HTMLElement>('[data-detail-request-label]')!;
+    const legendStatus = [...root.querySelectorAll<HTMLElement>('[data-status-legend]')];
     type Status = 'vacant' | 'occupied';
     const status = new Map<number, Status>();
     let current = 0;
@@ -369,7 +374,7 @@ const trees: Pt[] = [
       const pad = pads.find((p) => Number(p.dataset.site) === id);
       if (!pad) return;
       const a = Number(pad.dataset.amp);
-      pads.forEach((p) => p.setAttribute('aria-pressed', String(p === pad)));
+      pads.forEach((p) => p.toggleAttribute('data-selected', p === pad));
       chips.forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.siteChip) === id)));
       title.textContent = `Site ${id}`;
       amp.textContent = `${a} amp electric service`;
@@ -381,7 +386,8 @@ const trees: Pt[] = [
         statusEl.textContent = st === 'vacant' ? 'Open now' : 'Taken right now';
       }
       note.hidden = st !== 'occupied';
-      request.textContent = st === 'occupied' ? `Ask about site ${id}` : `Request site ${id}`;
+      requestLabel.textContent = st === 'occupied' ? `Ask about site ${id}` : `Request site ${id}`;
+      live.textContent = `Site ${id}${st ? (st === 'vacant' ? ', open now' : ', taken right now') : ''}: ${a} amp, $${rates.weekly} a week or $${a === 50 ? rates.monthly50 : rates.monthly30} a month.`;
       current = id;
       request.dataset.site = String(id);
       empty.hidden = true;
@@ -390,9 +396,6 @@ const trees: Pt[] = [
 
     pads.forEach((p) => {
       p.addEventListener('click', () => select(Number(p.dataset.site)));
-      p.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(Number(p.dataset.site)); }
-      });
     });
     chips.forEach((c) => c.addEventListener('click', () => select(Number(c.dataset.siteChip))));
 
@@ -416,25 +419,29 @@ const trees: Pt[] = [
       pads.forEach((p) => {
         const st = status.get(Number(p.dataset.site));
         if (st) p.dataset.status = st; else delete p.dataset.status;
-        p.setAttribute('aria-label', `Site ${p.dataset.site}, ${p.dataset.amp} amp${st ? (st === 'vacant' ? ', open now' : ', taken') : ''}`);
       });
       chips.forEach((c) => {
         const st = status.get(Number(c.dataset.siteChip));
         if (st) c.dataset.status = st; else delete c.dataset.status;
-        c.setAttribute('aria-label', `Site ${c.dataset.siteChip}${st ? (st === 'vacant' ? ', open now' : ', taken') : ''}`);
+        c.setAttribute('aria-label', `Site ${c.dataset.siteChip}, ${c.dataset.amp} amp${st ? (st === 'vacant' ? ', open now' : ', taken') : ''}`);
       });
       if (!status.size) return;
-      root.querySelectorAll<HTMLElement>('[data-status-legend]').forEach((el) => (el.hidden = false));
       const open = [...status].filter(([, st]) => st === 'vacant').map(([id]) => id).sort((a, b) => a - b);
       summary.textContent =
         open.length === 0 ? 'All ten sites are taken right now. Call us to ask about the next opening.'
         : open.length === 1 ? `Site ${open[0]} is open right now.`
         : `Sites ${open.slice(0, -1).join(', ')} and ${open.at(-1)} are open right now.`;
+      summary.classList.remove('is-checking');
       summary.hidden = false;
       if (current) select(current);
     };
     const csv = root.dataset.csv;
     if (csv && 'fetch' in window) {
+      // Hold the line and legend in place while the sheet loads, so nothing jumps when it arrives.
+      summary.textContent = 'Checking which sites are open…';
+      summary.classList.add('is-checking');
+      summary.hidden = false;
+      legendStatus.forEach((el) => (el.hidden = false));
       const ctrl = new AbortController();
       setTimeout(() => ctrl.abort(), 8000);
       fetch(csv, { signal: ctrl.signal })
@@ -448,7 +455,11 @@ const trees: Pt[] = [
           });
           applyStatus();
         })
-        .catch(() => { /* leave the map without availability */ });
+        .catch(() => {
+          // Leave the map without availability.
+          summary.hidden = true;
+          legendStatus.forEach((el) => (el.hidden = true));
+        });
     }
 
     // Entrance moment, once.
