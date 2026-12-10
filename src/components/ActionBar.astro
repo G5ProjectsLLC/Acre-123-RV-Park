@@ -2,9 +2,10 @@
 import Icon from './Icon.astro';
 import { site } from '../data/site';
 ---
-<!-- Phone-only bar: Call and Request a site stay one tap away once the hero's buttons scroll off. -->
+<!-- Phone-only bar: Call, Text and Request a site stay one tap away once the hero's buttons scroll off. -->
 <nav class="actionbar" aria-label="Quick actions" data-actionbar>
-  <a class="btn btn--secondary" href={site.phoneHref}><Icon name="phone" size={20} />Call</a>
+  <a class="btn btn--secondary" href={site.phoneHref}><Icon name="phone" size={20} />Call<span class="visually-hidden"> {site.phone}</span></a>
+  <a class="btn btn--secondary touch-only" href={site.textHref}><Icon name="message-circle" size={20} />Text<span class="visually-hidden"> {site.phone}</span></a>
   <a class="btn btn--primary" href="/#request">Request a site</a>
 </nav>
 
@@ -13,15 +14,20 @@ import { site } from '../data/site';
     position: fixed;
     inset: auto 0 0;
     z-index: 40;
-    display: grid;
-    grid-template-columns: 1fr 1.6fr;
-    gap: 10px;
+    display: flex;
+    gap: 8px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
     background: var(--cream);
     border-top: 1px solid var(--line);
     transition: transform 0.35s var(--ease-out), visibility 0.35s;
   }
-  .actionbar .btn { --btn-h: 50px; padding-inline: 12px; }
+  /* Each button is as wide as its words; Request a site takes the biggest share of what is left. */
+  .actionbar .btn { --btn-h: 50px; flex: 1 1 auto; gap: 6px; padding-inline: 10px; }
+  .actionbar .btn--primary { flex-grow: 2; }
+  /* The narrowest phones drop the icons so the three still fit on one line. */
+  @media (max-width: 359px) {
+    .actionbar .btn :global(svg) { display: none; }
+  }
   .actionbar.is-hidden { transform: translateY(110%); visibility: hidden; }
   @media (min-width: 640px) {
     .actionbar { display: none; }

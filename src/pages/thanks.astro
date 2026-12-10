@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
+import CallText from '../components/CallText.astro';
 ---
 <Base
   title="Request sent | Acre 123 RV Park"
@@ -14,11 +13,11 @@ import { site } from '../data/site';
     <div class="wrap thanks__inner">
       <h1>Your site request is in</h1>
       <p class="lead">
-        Thanks for reaching out. We’ll call or email you about open sites soon. If your move-in date is close, give us a
-        call and we can sort it out on the phone.
+        Thanks for reaching out. We’ll call or email you about open sites soon. If your move-in date is close, call or
+        text us and we can sort it out.
       </p>
       <div class="btn-row">
-        <a class="btn btn--primary" href={site.phoneHref}><Icon name="phone" size={20} />Call {site.phone}</a>
+        <CallText primary />
         <a class="btn btn--secondary" href="/">Back to the home page</a>
       </div>
     </div>

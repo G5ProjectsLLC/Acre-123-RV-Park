@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { site } from '../data/site';
+import CallText from '../components/CallText.astro';
 ---
 <Base
   title="Page not found | Acre 123 RV Park"
@@ -18,7 +18,7 @@ import { site } from '../data/site';
       </p>
       <div class="btn-row">
         <a class="btn btn--primary" href="/">Go to the home page<Icon name="arrow-right" size={20} /></a>
-        <a class="btn btn--secondary" href={site.phoneHref}><Icon name="phone" size={20} />Call {site.phone}</a>
+        <CallText />
       </div>
     </div>
   </section>

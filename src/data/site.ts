@@ -5,6 +5,9 @@ export const site = {
   domain: 'https://acre123rvpark.com',
   phone: '830-583-5739',
   phoneHref: 'tel:+18305835739',
+  // Opens the messages app with the park's number filled in. The message is left blank on purpose: a pre-typed
+  // note (?body=) lands in the To box on some phones and breaks the text.
+  textHref: 'sms:+18305835739',
   email: 'acre123rvpark@outlook.com',
   street: '711 Helena Rd',
   cityLine: 'Karnes City, TX 78118',

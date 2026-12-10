@@ -1,0 +1,51 @@
+---
+// Call, with Text beside it. Text shows on touch screens only (.touch-only in global.css).
+// On a phone the two share one row, so the number is read out to screen readers but not shown.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+interface Props {
+  /** Fill the Call button, where calling is the page's main next step. */
+  primary?: boolean;
+  /** Share the full width at every screen size, not only on phones. */
+  fill?: boolean;
+  /** Hide the phone action bar while these buttons are on screen. */
+  hideBar?: boolean;
+}
+const { primary = false, fill = false, hideBar = false } = Astro.props;
+const bar = hideBar ? '' : undefined;
+---
+<div class:list={['calltext', { 'calltext--fill': fill }]}>
+  <a class:list={['btn', primary ? 'btn--primary' : 'btn--secondary']} href={site.phoneHref} data-hide-actionbar={bar}>
+    <Icon name="phone" size={20} /><span>Call<span class="calltext__num"> {site.phone}</span></span>
+  </a>
+  <a class="btn btn--secondary touch-only" href={site.textHref} data-hide-actionbar={bar}>
+    <Icon name="message-circle" size={20} />Text<span class="visually-hidden"> {site.phone}</span>
+  </a>
+</div>
+
+<style>
+  .calltext { display: flex; flex-wrap: wrap; gap: 12px; }
+  /* Halves, or one above the other if a screen is too narrow for two. */
+  .calltext--fill .btn { flex: 1 1 7.5rem; }
+  @media (max-width: 639px) {
+    .calltext { width: 100%; }
+    .calltext .btn { flex: 1 1 7.5rem; }
+    .calltext__num {
+      position: absolute;
+      width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+    }
+  }
+  /* The same compact pair in a column too narrow for both buttons, such as the request form's side column on a
+     tablet held sideways. A column opts in with container-type: inline-size. */
+  @container (width < 360px) {
+    .calltext { width: 100%; }
+    .calltext .btn { flex: 1 1 7.5rem; }
+    .calltext__num {
+      position: absolute;
+      width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import CallText from './CallText.astro';
 import { site, sites } from '../data/site';
 ---
 <section class="section request" id="request" aria-labelledby="request-title" data-hide-actionbar>
@@ -11,7 +12,7 @@ import { site, sites } from '../data/site';
       </p>
       <div class="request__call" data-hide-actionbar>
         <p>Rather talk it through?</p>
-        <a class="btn btn--secondary" href={site.phoneHref}><Icon name="phone" size={20} />Call {site.phone}</a>
+        <CallText />
       </div>
     </div>
 
@@ -127,7 +128,7 @@ import { site, sites } from '../data/site';
   .request { background: var(--cream-deep); }
   .request__grid { display: grid; gap: 40px; }
   .request__intro { display: grid; gap: 20px; align-content: start; }
-  .request__call { display: grid; gap: 12px; justify-items: start; margin-top: 8px; }
+  .request__call { display: grid; gap: 12px; justify-items: start; margin-top: 8px; container-type: inline-size; }
   .request__call p { font-weight: 500; }
 
   .form {

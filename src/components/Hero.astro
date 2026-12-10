@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import heroPhoto from '../assets/photos/park-grounds-wide.jpg';
 import Icon from './Icon.astro';
+import CallText from './CallText.astro';
 import { site, rates } from '../data/site';
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
@@ -14,7 +15,7 @@ import { site, rates } from '../data/site';
       </p>
       <div class="btn-row hero__actions">
         <a class="btn btn--primary" href="#request" data-hide-actionbar>Request a site<Icon name="arrow-right" size={20} /></a>
-        <a class="btn btn--secondary" href={site.phoneHref} data-hide-actionbar><Icon name="phone" size={20} />Call {site.phone}</a>
+        <CallText hideBar />
       </div>
       <ul class="hero__facts" role="list">
         <li><Icon name="zap" size={20} />30 and 50 amp sites</li>

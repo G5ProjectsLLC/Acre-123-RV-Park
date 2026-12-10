@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import mark from '../assets/brand/camper-mark.png';
 import Icon from './Icon.astro';
+import CallText from './CallText.astro';
 import { site } from '../data/site';
 
 const links = [
@@ -43,7 +44,7 @@ const links = [
       {links.map((l) => <a class="sheet__link" href={l.href}>{l.label}</a>)}
       <div class="sheet__foot">
         <a class="btn btn--primary" href="/#request">Request a site</a>
-        <a class="btn btn--secondary" href={site.phoneHref}><Icon name="phone" size={20} />Call {site.phone}</a>
+        <CallText fill />
         <p class="sheet__address">{site.street}, {site.cityLine}</p>
       </div>
     </nav>

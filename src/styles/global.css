@@ -131,6 +131,12 @@ html { scrollbar-color: #b9a688 var(--cream); }
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
 
+/* Text buttons show only on touch screens: a computer with a mouse usually has nothing that opens an sms: link.
+   On a computer the footer says the number takes texts instead. */
+@media (hover: hover) and (pointer: fine) {
+  .touch-only { display: none !important; }
+}
+
 .skip-link {
   position: absolute; left: 12px; top: -100px; z-index: 100;
   background: var(--ink); color: var(--cream); padding: 12px 18px; border-radius: var(--r-sm);
